@@ -1,6 +1,7 @@
 import 'package:bttvstickers/constants.dart';
+import 'package:bttvstickers/themes/button_color.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ErrorCard extends StatelessWidget {
@@ -25,19 +26,19 @@ class ErrorCard extends StatelessWidget {
           ),
           Text(
             "An error has occured!",
-            style: Theme.of(context).textTheme.headline6,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
           Text(
             "Send this to the developer",
-            style: Theme.of(context).textTheme.subtitle2,
+            style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
           Text(
             error,
             style: TextStyle(
               // ignore: deprecated_member_use
-              color: Theme.of(context).accentColor,
+              color: Theme.of(context).colorScheme.secondary,
               fontFamily: 'CascadiaMono',
             ),
           )

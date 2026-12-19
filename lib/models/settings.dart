@@ -2,7 +2,7 @@ import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/json_serializable.dart';
 import 'package:bttvstickers/utils/enum_from_string.dart';
 import 'package:bttvstickers/utils/file_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Settings extends ChangeNotifier implements JsonSerializable {
   ThemeMode _theme = ThemeMode.system;

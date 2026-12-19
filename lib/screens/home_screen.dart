@@ -8,7 +8,7 @@ import 'package:bttvstickers/widgets/network_emote_list.dart';
 import 'package:bttvstickers/widgets/pack_button.dart';
 import 'package:bttvstickers/widgets/svg_button_icon.dart';
 import 'package:flutter/foundation.dart' as foundation;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatefulWidget {
   static String routeName = "/";
@@ -38,8 +38,9 @@ class _HomeScreenState extends State<HomeScreen> {
             return DropdownMenuItem<String>(
               value: category.toString(),
               child: Text(
+                // ignore: deprecated_member_use
                 foundation.describeEnum(category),
-                style: Theme.of(context).textTheme.headline5,
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             );
           }).toList(),

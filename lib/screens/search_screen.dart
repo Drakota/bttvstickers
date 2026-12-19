@@ -5,7 +5,7 @@ import 'package:bttvstickers/widgets/network_emote_list.dart';
 import 'package:bttvstickers/widgets/navbar.dart';
 import 'package:bttvstickers/widgets/pack_button.dart';
 import 'package:bttvstickers/widgets/svg_button_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SearchScreen extends StatefulWidget {
   static String routeName = "/search";

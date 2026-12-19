@@ -1,7 +1,7 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
-import 'package:flutter/material.dart';
-import 'package:package_info/package_info.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class VersioningCard extends StatefulWidget {
   const VersioningCard({Key? key}) : super(key: key);
@@ -32,14 +32,14 @@ class _VersioningCardState extends State<VersioningCard> {
               children: [
                 Text(
                   "$kAppTitle v${_packageInfo.version}",
-                  style: Theme.of(context).textTheme.headline6,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(
                   height: kEmoteListSpacing,
                 ),
                 Text(
                   "Made with 🧡 using Flutter",
-                  style: Theme.of(context).textTheme.subtitle1,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),

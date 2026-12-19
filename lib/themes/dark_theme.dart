@@ -1,23 +1,23 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 ThemeData buildDarkTheme() {
-  return ThemeData.dark().copyWith(
-    textTheme: ThemeData.dark()
+  return ThemeData.dark(useMaterial3: false).copyWith(
+    textTheme: ThemeData.dark(useMaterial3: false)
         .textTheme
         .copyWith(
-          subtitle1: const TextStyle(
+          titleMedium: const TextStyle(
             fontSize: 12.0,
             fontWeight: FontWeight.w600,
           ),
-          subtitle2: const TextStyle(
+          titleSmall: const TextStyle(
             fontSize: 16.0,
             fontWeight: FontWeight.w300,
           ),
-          headline5: const TextStyle(
+          headlineSmall: const TextStyle(
             fontSize: 22.0,
             fontWeight: FontWeight.w900,
           ),
-          headline6: const TextStyle(
+          titleLarge: const TextStyle(
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
           ),
@@ -25,13 +25,12 @@ ThemeData buildDarkTheme() {
         .apply(
           fontFamily: 'Inter',
         ),
-    // ignore: deprecated_member_use
-    accentColor: const Color(0xff64ffda),
     hintColor: const Color(0xffadaaa5),
     scaffoldBackgroundColor: const Color(0xff0e0e10),
     cardColor: const Color(0xff464649),
-    // ignore: deprecated_member_use
-    buttonColor: const Color(0xffe5e5e5),
     secondaryHeaderColor: const Color(0xff1f1f23),
+    colorScheme: ThemeData.dark(useMaterial3: false)
+        .colorScheme
+        .copyWith(secondary: const Color(0xff64ffda)),
   );
 }

@@ -3,7 +3,7 @@ import 'package:bttvstickers/extensions/first_where_or_null.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/json_serializable.dart';
 import 'package:bttvstickers/utils/file_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Pack extends ChangeNotifier implements JsonSerializable {
   List<Emote> _added = [];

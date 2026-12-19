@@ -91,7 +91,7 @@ class StickerInputMethod : InputMethodService() {
             imeManager.showInputMethodPicker()
         }
 
-        val dataDir = applicationContext.packageManager.getPackageInfo(applicationContext.packageName, 0).applicationInfo.dataDir;
+        val dataDir = applicationContext.packageManager.getPackageInfo(applicationContext.packageName, 0).applicationInfo!!.dataDir;
         val packFile = File(String.format(PACK_PATH_PATTERN, dataDir))
 
         val emotes = if (packFile.exists()) {

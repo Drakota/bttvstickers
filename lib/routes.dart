@@ -2,7 +2,7 @@ import 'package:bttvstickers/screens/home_screen.dart';
 import 'package:bttvstickers/screens/search_screen.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
 import 'package:bttvstickers/screens/tutorial_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Route {
   WidgetBuilder builder;

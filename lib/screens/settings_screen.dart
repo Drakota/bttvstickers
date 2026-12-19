@@ -7,7 +7,7 @@ import 'package:bttvstickers/widgets/rate_app_card.dart';
 import 'package:bttvstickers/widgets/svg_button_icon.dart';
 import 'package:bttvstickers/widgets/tutorial_card.dart';
 import 'package:bttvstickers/widgets/versioning_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
           centerTitle: true,
           title: Text(
             "Settings",
-            style: Theme.of(context).textTheme.headline5,
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
           leading: SvgButtonIcon(
             assetName: "assets/icons/x.svg",

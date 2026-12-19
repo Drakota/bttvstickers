@@ -1,7 +1,8 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/themes/button_color.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
@@ -27,7 +28,7 @@ class ClearPackCard extends StatelessWidget {
             ),
             Text(
               "Clear pack",
-              style: Theme.of(context).textTheme.headline6,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const Spacer(flex: 20),
           ],
@@ -42,10 +43,10 @@ class ClearPackCard extends StatelessWidget {
             SnackBar(
               content: Text(
                 "Pack cleared successfully...",
-                style: Theme.of(context).textTheme.subtitle2,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
               // ignore: deprecated_member_use
-              backgroundColor: Theme.of(context).accentColor,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
               duration: kDefaultSnackBarLifetime,
             ),
           );
