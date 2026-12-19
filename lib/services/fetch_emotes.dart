@@ -13,7 +13,8 @@ Future<List<Emote>> fetchEmotes({
   int limit = kItemLimit,
 }) async {
   var args = <String, String>{};
-  if (offset != null) {
+  // BTTV can reject an explicit offset of 0, which is the default anyway
+  if (offset != null && offset > 0) {
     args["offset"] = offset.toString();
   }
   if (before != null && query == null) {
@@ -47,7 +48,10 @@ Future<List<Emote>> fetchEmotes({
       break;
   }
 
-  final response = await http.get(Uri.parse("$url?$queryString"));
+  final response = await http.get(
+    Uri.parse("$url?$queryString"),
+    headers: kEmotesApiHeaders,
+  );
   if (response.statusCode == 200) {
     var result = jsonDecode(response.body) as List;
     return result.map((item) {

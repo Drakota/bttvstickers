@@ -16,6 +16,13 @@ const kSharedEmotesUrl = "$kEmotesApiBaseUrl/emotes/shared";
 const kSharedSearchEmotesUrl = "$kSharedEmotesUrl/search";
 const kGlobalEmotesUrl = "$kEmotesApiBaseUrl/cached/emotes/global";
 const kEmoteCdnUrl = "https://cdn.betterttv.net/emote";
+// BTTV now answers {"message": "unauthorized"} on the shared emote
+// endpoints (top, trending, shared, search) unless the request looks
+// like it comes from betterttv.com
+const kEmotesApiHeaders = {
+  "Origin": "https://betterttv.com",
+  "Referer": "https://betterttv.com/",
+};
 
 // InfiniteScrollView constants
 const kItemLimit = 50;
