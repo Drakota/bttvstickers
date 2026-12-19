@@ -65,7 +65,7 @@ jobs:
           KEY_PATH: ${{ steps.signing_key.outputs.filePath }}
 
       - name: Upload APK artifacts
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: release-apks
           path: "build/app/outputs/apk/release/*.apk"
@@ -79,7 +79,7 @@ jobs:
           KEY_PATH: ${{ steps.signing_key.outputs.filePath }}
 
       - name: Upload appbundle artifact
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: release-appbundle
           path: "build/app/outputs/bundle/release/app-release.aab"
