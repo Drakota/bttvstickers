@@ -7,9 +7,8 @@ import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/themes/light_theme.dart';
 import 'package:bttvstickers/utils/create_route.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_analytics/observer.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -37,7 +36,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    FirebaseAnalytics analytics = FirebaseAnalytics();
     final settings = Provider.of<Settings>(context);
 
     return MaterialApp(
@@ -55,7 +53,9 @@ class App extends StatelessWidget {
         return createRoute(route);
       },
       navigatorObservers: [
-        FirebaseAnalyticsObserver(analytics: analytics),
+        // Firebase isn't initialized in widget tests
+        if (Firebase.apps.isNotEmpty)
+          FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
       ],
     );
   }

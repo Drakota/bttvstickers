@@ -8,7 +8,7 @@ import 'package:bttvstickers/services/fetch_emotes.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/network_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class NetworkEmoteList extends StatefulWidget {

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/svg_button_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ClearableTextField extends StatefulWidget {
   final void Function(String value) onChanged;
@@ -78,7 +78,7 @@ class _ClearableTextFieldState extends State<ClearableTextField> {
       autofocus: widget.autofocus,
       style: TextStyle(
         // ignore: deprecated_member_use
-        color: Theme.of(context).accentColor,
+        color: Theme.of(context).colorScheme.secondary,
         fontSize: kTextFieldFontSize,
       ),
       decoration: InputDecoration(

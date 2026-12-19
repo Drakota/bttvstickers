@@ -1,5 +1,6 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 class NavBar extends StatelessWidget implements PreferredSizeWidget {
   final bool small;
@@ -27,8 +28,9 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor:
           !small ? Theme.of(context).secondaryHeaderColor : Colors.transparent,
       elevation: !small ? kNavBarElevation : 0.0,
-      // ignore: deprecated_member_use
-      brightness: Theme.of(context).brightness,
+      systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       centerTitle: centerTitle,
       title: title,
       leading: leading,

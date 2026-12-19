@@ -1,7 +1,7 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:transparent_image/transparent_image.dart';
 
 class EmoteTile extends StatelessWidget {
@@ -23,7 +23,7 @@ class EmoteTile extends StatelessWidget {
   Widget build(BuildContext context) {
     Color bgColor = added
         // ignore: deprecated_member_use
-        ? Theme.of(context).accentColor
+        ? Theme.of(context).colorScheme.secondary
         : selected
             ? Theme.of(context).hintColor
             : Theme.of(context).cardColor;
@@ -52,7 +52,7 @@ class EmoteTile extends StatelessWidget {
                 fit: BoxFit.fill,
                 child: Text(
                   emote.code,
-                  style: Theme.of(context).textTheme.subtitle1,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               )
             ],

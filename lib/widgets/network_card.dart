@@ -1,7 +1,7 @@
 import 'package:bttvstickers/constants.dart';
+import 'package:bttvstickers/themes/button_color.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class NetworkCard extends StatelessWidget {
@@ -28,23 +28,23 @@ class NetworkCard extends StatelessWidget {
           ),
           Text(
             "No Internet connection",
-            style: Theme.of(context).textTheme.headline6,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
           Text(
             "Check your connection, then refresh the list.",
-            style: Theme.of(context).textTheme.subtitle2,
+            style: Theme.of(context).textTheme.titleSmall,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
           ElevatedButton(
             child: Text(
               "Refresh",
-              style: Theme.of(context).textTheme.headline6,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             style: ElevatedButton.styleFrom(
               // ignore: deprecated_member_use
-              primary: Theme.of(context).accentColor,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
             ),
             onPressed: onRefreshPressed,
           ),

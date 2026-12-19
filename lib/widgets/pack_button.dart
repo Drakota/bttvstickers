@@ -1,6 +1,7 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
-import 'package:flutter/material.dart';
+import 'package:bttvstickers/themes/button_color.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class PackButton extends StatelessWidget {
@@ -21,7 +22,7 @@ class PackButton extends StatelessWidget {
           ? FloatingActionButton.extended(
               onPressed: () => pack.seal(),
               // ignore: deprecated_member_use
-              backgroundColor: Theme.of(context).accentColor,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
               icon: Icon(
                 Icons.save,
                 // ignore: deprecated_member_use
@@ -29,7 +30,7 @@ class PackButton extends StatelessWidget {
               ),
               label: Text(
                 "$sum sticker${sum > 1 ? "s" : ""} selected in the pack",
-                style: Theme.of(context).textTheme.headline6,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             )
           : Container(),
