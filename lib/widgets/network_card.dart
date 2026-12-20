@@ -1,5 +1,4 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/themes/button_color.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -22,8 +21,10 @@ class NetworkCard extends StatelessWidget {
         children: [
           SvgPicture.asset(
             "assets/icons/broadcast.svg",
-            // ignore: deprecated_member_use
-            color: Theme.of(context).buttonColor,
+            colorFilter: ColorFilter.mode(
+              Theme.of(context).colorScheme.onSurfaceVariant,
+              BlendMode.srcIn,
+            ),
             width: kNetworkCardImageWidth,
           ),
           Text(
@@ -40,11 +41,9 @@ class NetworkCard extends StatelessWidget {
           ElevatedButton(
             child: Text(
               "Refresh",
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            style: ElevatedButton.styleFrom(
-              // ignore: deprecated_member_use
-              backgroundColor: Theme.of(context).colorScheme.secondary,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                  ),
             ),
             onPressed: onRefreshPressed,
           ),

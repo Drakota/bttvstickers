@@ -1,6 +1,5 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
-import 'package:bttvstickers/themes/button_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -21,16 +20,12 @@ class PackButton extends StatelessWidget {
           // breaks the fadeOut animation
           ? FloatingActionButton.extended(
               onPressed: () => pack.seal(),
-              // ignore: deprecated_member_use
-              backgroundColor: Theme.of(context).colorScheme.secondary,
-              icon: Icon(
-                Icons.save,
-                // ignore: deprecated_member_use
-                color: Theme.of(context).buttonColor,
-              ),
+              icon: const Icon(Icons.save),
               label: Text(
                 "$sum sticker${sum > 1 ? "s" : ""} selected in the pack",
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
               ),
             )
           : Container(),

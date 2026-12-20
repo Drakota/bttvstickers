@@ -27,7 +27,7 @@ class Card extends StatelessWidget {
           borderRadius:
               const BorderRadius.all(Radius.circular(kDefaultBorderRadius)),
           border: border,
-          color: color ?? Theme.of(context).secondaryHeaderColor,
+          color: color ?? Theme.of(context).colorScheme.surfaceContainer,
         ),
         child: InkWell(
           borderRadius: const BorderRadius.all(

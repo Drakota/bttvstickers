@@ -1,5 +1,4 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/themes/button_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -17,8 +16,10 @@ class SvgButtonIcon extends StatelessWidget {
       icon: SvgPicture.asset(
         assetName,
         height: kNavBarIconHeight,
-        // ignore: deprecated_member_use
-        color: Theme.of(context).buttonColor,
+        colorFilter: ColorFilter.mode(
+          Theme.of(context).colorScheme.onSurfaceVariant,
+          BlendMode.srcIn,
+        ),
       ),
       splashRadius: kNavBarIconSplashRadius,
       onPressed: onPressed,
