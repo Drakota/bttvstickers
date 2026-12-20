@@ -92,7 +92,7 @@ class _LayeredPageState extends State<LayeredPage> {
                     child: IconButton(
                       tooltip: "Settings",
                       iconSize: kDefaultIconSize,
-                      icon: const Icon(Icons.settings_outlined),
+                      icon: const Icon(Icons.settings_rounded),
                       onPressed: widget.onSettingsPressed,
                     ),
                   ),

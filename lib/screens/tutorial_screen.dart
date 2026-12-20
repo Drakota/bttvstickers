@@ -1,6 +1,5 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/navbar.dart';
-import 'package:bttvstickers/widgets/svg_button_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 
@@ -21,8 +20,9 @@ class TutorialScreen extends StatelessWidget {
             "Tutorial",
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          leading: SvgButtonIcon(
-            assetName: "assets/icons/x.svg",
+          leading: IconButton(
+            tooltip: "Close",
+            icon: const Icon(Icons.close),
             onPressed: () {
               Navigator.pop(context);
             },

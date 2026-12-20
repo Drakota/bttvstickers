@@ -1,16 +1,15 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class Option<T> {
-  final String assetName;
+  final IconData icon;
   final T value;
   final String displayName;
 
   Option({
     this.displayName = "",
-    required this.assetName,
+    required this.icon,
     required this.value,
   });
 }
@@ -72,14 +71,7 @@ class _OptionsCardState extends State<OptionsCard> {
     return own.Card(
       child: Row(
         children: [
-          SvgPicture.asset(
-            widget.options[_currentIndex].assetName,
-            height: kNavBarIconHeight,
-            colorFilter: ColorFilter.mode(
-              Theme.of(context).colorScheme.onSurfaceVariant,
-              BlendMode.srcIn,
-            ),
-          ),
+          Icon(widget.options[_currentIndex].icon, size: kNavBarIconHeight),
           const Spacer(
             flex: kIconFieldFlexSpacing,
           ),

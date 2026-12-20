@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/widgets/svg_button_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ClearableTextField extends StatefulWidget {
@@ -65,8 +64,9 @@ class _ClearableTextFieldState extends State<ClearableTextField> {
       return null;
     }
 
-    return SvgButtonIcon(
-      assetName: "assets/icons/x-circle-fill.svg",
+    return IconButton(
+      tooltip: "Clear",
+      icon: const Icon(Icons.cancel),
       onPressed: () => _textEditingController.clear(),
     );
   }

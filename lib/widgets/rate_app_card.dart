@@ -1,7 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:in_app_review/in_app_review.dart';
 
 class RateAppCard extends StatelessWidget {
@@ -14,14 +13,7 @@ class RateAppCard extends StatelessWidget {
     return own.Card(
       child: Row(
         children: [
-          SvgPicture.asset(
-            "assets/icons/star.svg",
-            height: kNavBarIconHeight,
-            colorFilter: ColorFilter.mode(
-              Theme.of(context).colorScheme.onSurfaceVariant,
-              BlendMode.srcIn,
-            ),
-          ),
+          const Icon(Icons.star_outline_rounded, size: kNavBarIconHeight),
           const Spacer(
             flex: kIconFieldFlexSpacing,
           ),

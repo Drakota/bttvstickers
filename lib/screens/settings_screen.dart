@@ -4,7 +4,6 @@ import 'package:bttvstickers/widgets/clear_pack_card.dart';
 import 'package:bttvstickers/widgets/navbar.dart';
 import 'package:bttvstickers/widgets/options_card.dart';
 import 'package:bttvstickers/widgets/rate_app_card.dart';
-import 'package:bttvstickers/widgets/svg_button_icon.dart';
 import 'package:bttvstickers/widgets/tutorial_card.dart';
 import 'package:bttvstickers/widgets/versioning_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,17 +25,17 @@ class SettingsScreen extends StatelessWidget {
               defaultValue: settings.theme,
               options: [
                 Option(
-                  assetName: "assets/icons/sun.svg",
+                  icon: Icons.light_mode_outlined,
                   value: ThemeMode.light,
                   displayName: "Light",
                 ),
                 Option(
-                  assetName: "assets/icons/moon.svg",
+                  icon: Icons.dark_mode_outlined,
                   value: ThemeMode.dark,
                   displayName: "Dark",
                 ),
                 Option(
-                  assetName: "assets/icons/light-bulb.svg",
+                  icon: Icons.brightness_auto_outlined,
                   value: ThemeMode.system,
                   displayName: "System",
                 ),
@@ -86,8 +85,9 @@ class SettingsScreen extends StatelessWidget {
             "Settings",
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          leading: SvgButtonIcon(
-            assetName: "assets/icons/x.svg",
+          leading: IconButton(
+            tooltip: "Close",
+            icon: const Icon(Icons.close),
             onPressed: () {
               Navigator.pop(context);
             },
