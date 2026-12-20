@@ -9,6 +9,8 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   List<Emote> _added = [];
   List<Emote> _selected = [];
   bool _isEditing = false;
+  // The saved pack keeps its emotes until the edited one is saved over it
+  bool _hasSavedEmotes = false;
   final String _fileName = kPackFileName;
 
   Pack() {
@@ -19,6 +21,8 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   List<Emote> get added => _added;
   // From the first toggled emote until the pack is saved or cleared
   bool get isEditing => _isEditing;
+  bool get canClear =>
+      _hasSavedEmotes || _added.isNotEmpty || _selected.isNotEmpty;
 
   toggleSelection(Emote emote) {
     _isEditing = true;
@@ -38,6 +42,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     _isEditing = false;
     _added += _selected;
     _selected.clear();
+    _hasSavedEmotes = _added.isNotEmpty;
     saveModelToJsonFile(this, _fileName);
     notifyListeners();
   }
@@ -46,6 +51,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     _isEditing = false;
     _selected.clear();
     _added.clear();
+    _hasSavedEmotes = false;
     saveModelToJsonFile(this, _fileName);
     notifyListeners();
   }
@@ -63,6 +69,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     List<dynamic>? emotes = json['emotes'];
     if (emotes != null) {
       _added = emotes.map((item) => Emote.fromJson(item)).toList();
+      _hasSavedEmotes = _added.isNotEmpty;
     }
     notifyListeners();
   }

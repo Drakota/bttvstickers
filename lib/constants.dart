@@ -40,10 +40,39 @@ const kDefaultTheme = ThemeMode.system;
 const kNavBarHeight = 60.0;
 const kSmallNavBarHeight = 40.0;
 const kNavBarElevation = 2.0;
-const kNavBarIconHeight = 26.0;
 
 // TextField constants
 const kTextFieldFontSize = 18.0;
+
+// Route constants
+const kOverlayRouteTime = Duration(milliseconds: 400);
+
+// SettingsScreen constants
+const kSettingsSpacing = 16.0;
+const kSettingsSectionSpacing = kSettingsSpacing * 2;
+const kSettingsTextSize = 16.0;
+const kSettingsControlHeight = 52.0;
+const kSettingsControlIconSize = 20.0;
+const kSettingsControlOpacity = 0.5;
+const kSettingsControlSelectedOpacity = 0.22;
+const kSettingsControlBorderOpacity = 0.25;
+const kSettingsSubheaderTextSize = 20.0;
+const kSettingsSubheaderInset = 4.0;
+const kSettingsSubheaderSpacing = 12.0;
+const kSettingsGroupBorderRadius = 20.0;
+const kSettingsGroupDividerOpacity = 0.2;
+const kSettingsRowTextInset = 56.0;
+const kSettingsRowIconSize = 24.0;
+const kSettingsRowVerticalPadding = 18.0;
+
+// SettingsHeader constants
+const kSettingsHeaderSlideDistance = 8.0;
+
+// ClearPackTile constants
+const kClearPackTileBorderRadius = 16.0;
+const kClearPackTileOpacity = 0.12;
+const kClearPackTileBorderOpacity = 0.5;
+const kClearPackTileIconSpacing = 12.0;
 
 // LayeredPage constants
 const kLayerHeaderHeight = 52.0;
@@ -103,9 +132,6 @@ const kErrorCardTextSpacing = 10.0;
 
 // NetworkCard constants
 const kNetworkCardImageWidth = 50.0;
-
-// OptionsCard constants
-const kIconFieldFlexSpacing = 2;
 
 // EmptyPack constants
 const kEmptyPackImageWidth = 220.0;
