@@ -1,0 +1,267 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bttvstickers/main.dart';
+import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/models/settings.dart';
+import 'package:bttvstickers/themes/dark_theme.dart';
+import 'package:bttvstickers/widgets/emote_tile.dart';
+import 'package:bttvstickers/widgets/floating_bar.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+// Emote images never finish loading, so tests don't depend on the network
+class _PendingHttpClient extends Fake implements HttpClient {
+  @override
+  set autoUncompress(bool value) {}
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) =>
+      Completer<HttpClientRequest>().future;
+}
+
+class _PendingHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _PendingHttpClient();
+}
+
+final _feed = jsonEncode([
+  for (var i = 0; i < 100; i++)
+    {
+      "id": "$i",
+      "emote": {"id": "$i", "code": "emote$i", "imageType": "png"},
+    },
+]);
+
+void _setScreenSize(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => Settings()),
+        ChangeNotifierProvider(create: (context) => Pack()),
+      ],
+      child: const App(),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+Future<void> _withFeed(
+  Future<void> Function() body, {
+  void Function(http.Request request)? onRequest,
+}) =>
+    http.runWithClient(
+      body,
+      () => MockClient((request) async {
+        onRequest?.call(request);
+        return http.Response(_feed, 200);
+      }),
+    );
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+double _scrollPosition(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    )
+    .position
+    .pixels;
+
+double _settingsButtonHeight(WidgetTester tester) => tester
+    .getSize(
+      find
+          .ancestor(
+            of: find.byTooltip("Settings"),
+            matching: find.byType(ClipRect),
+          )
+          .first,
+    )
+    .height;
+
+void main() {
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    HttpOverrides.global = _PendingHttpOverrides();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) => Completer<String>().future,
+    );
+  });
+
+  for (final width in [320.0, 360.0, 390.0, 412.0, 430.0]) {
+    for (final selected in [false, true]) {
+      testWidgets('Emote tile fits at $width, selected: $selected',
+          (WidgetTester tester) async {
+        _setScreenSize(tester, Size(width, 800));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildDarkTheme(),
+            home: Center(
+              child: SizedBox.square(
+                // Four columns, with the list's padding and spacing
+                dimension: (width - 2 * 10 - 3 * 8) / 4,
+                child: EmoteTile(
+                  emote: Emote(
+                    id: "1",
+                    code: "monkaS",
+                    imageType: "png",
+                    imageUrl: "https://example.com/1.png",
+                  ),
+                  selected: selected,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('Back closes search', (WidgetTester tester) async {
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await tester.tap(find.byTooltip("Search"));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byTooltip("Close search"), findsOneWidget);
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byTooltip("Close search"), findsNothing);
+      expect(find.byType(FloatingBar), findsOneWidget);
+    });
+  });
+
+  testWidgets('Closing search keeps the feed and its position',
+      (WidgetTester tester) async {
+    _setScreenSize(tester, const Size(412, 800));
+    final requests = <http.Request>[];
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pump();
+      final position = _scrollPosition(tester);
+      expect(position, greaterThan(0));
+
+      await _tap(tester, find.byTooltip("Search"));
+      // Search has its own list, starting at the top
+      expect(_settingsButtonHeight(tester), greaterThan(0));
+
+      await _tap(tester, find.byTooltip("Close search"));
+      expect(_scrollPosition(tester), position);
+      expect(_settingsButtonHeight(tester), 0);
+      expect(requests, hasLength(1));
+    }, onRequest: requests.add);
+  });
+
+  testWidgets('Emotes picked in search show up in the pack behind it',
+      (WidgetTester tester) async {
+    _setScreenSize(tester, const Size(412, 800));
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await _tap(tester, find.byTooltip("Your pack"));
+      await _tap(tester, find.byTooltip("Search"));
+      await tester.enterText(find.byType(TextField), "emote");
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await _tap(tester, find.text("emote0"));
+
+      await _tap(tester, find.byTooltip("Close search"));
+      expect(find.text("Seems empty here…"), findsNothing);
+      expect(find.byType(EmoteTile), findsOneWidget);
+    });
+  });
+
+  testWidgets('Pack screen matches the pack once it is saved or cleared',
+      (WidgetTester tester) async {
+    _setScreenSize(tester, const Size(412, 800));
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await _tap(tester, find.byTooltip("Your pack"));
+      await _tap(tester, find.byTooltip("Search"));
+      await tester.enterText(find.byType(TextField), "emote");
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await _tap(tester, find.text("emote0"));
+      await _tap(tester, find.text("emote1"));
+      await _tap(tester, find.text("emote0"));
+      await _tap(tester, find.textContaining("Save pack"));
+      await _tap(tester, find.byTooltip("Close search"));
+      expect(find.text("emote0"), findsNothing);
+      expect(find.text("emote1"), findsOneWidget);
+
+      // Unselected while editing, so it can still be picked again
+      await _tap(tester, find.text("emote1"));
+      expect(find.text("emote1"), findsOneWidget);
+
+      final context = tester.element(find.byType(FloatingBar));
+      Provider.of<Pack>(context, listen: false).clear();
+      await tester.pump();
+      expect(find.text("Seems empty here…"), findsOneWidget);
+    });
+  });
+
+  testWidgets('Settings button follows the scroll position',
+      (WidgetTester tester) async {
+    _setScreenSize(tester, const Size(412, 800));
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      final height = _settingsButtonHeight(tester);
+      expect(height, greaterThan(0));
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pump();
+      expect(_settingsButtonHeight(tester), 0);
+
+      // Same feed, still scrolled down
+      await tester.tap(find.text("Top"));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(_settingsButtonHeight(tester), 0);
+
+      // The empty pack starts at the top
+      await tester.tap(find.byTooltip("Your pack"));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(_settingsButtonHeight(tester), height);
+    });
+  });
+
+  testWidgets('Empty pack fits in landscape', (WidgetTester tester) async {
+    _setScreenSize(tester, const Size(800, 360));
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await tester.tap(find.byTooltip("Your pack"));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text("Seems empty here…"), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

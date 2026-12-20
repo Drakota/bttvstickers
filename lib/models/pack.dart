@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 class Pack extends ChangeNotifier implements JsonSerializable {
   List<Emote> _added = [];
   List<Emote> _selected = [];
+  bool _isEditing = false;
   final String _fileName = kPackFileName;
 
   Pack() {
@@ -16,8 +17,11 @@ class Pack extends ChangeNotifier implements JsonSerializable {
 
   List<Emote> get selected => _selected;
   List<Emote> get added => _added;
+  // From the first toggled emote until the pack is saved or cleared
+  bool get isEditing => _isEditing;
 
   toggleSelection(Emote emote) {
+    _isEditing = true;
     if (isEmoteAdded(emote)) {
       _added.removeWhere((e) => e.id == emote.id);
       _selected += _added;
@@ -31,6 +35,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   }
 
   seal() {
+    _isEditing = false;
     _added += _selected;
     _selected.clear();
     saveModelToJsonFile(this, _fileName);
@@ -38,6 +43,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   }
 
   clear() {
+    _isEditing = false;
     _selected.clear();
     _added.clear();
     saveModelToJsonFile(this, _fileName);

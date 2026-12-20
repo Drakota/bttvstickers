@@ -9,26 +9,42 @@ class PackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pack = Provider.of<Pack>(context);
-    final sum = pack.added.length + pack.selected.length;
+    // Tapping an emote already in the pack moves the rest back to the
+    // selection, so count both
+    final total = pack.added.length + pack.selected.length;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return AnimatedOpacity(
-      opacity: pack.selected.isNotEmpty ? 1.0 : 0.0,
+    return AnimatedSwitcher(
       duration: kPackButtonFadeOutTime,
-      child: pack.selected.isNotEmpty
-          // For some reasons, if we don't do this the FAB displays at the
-          // bottom for a split second when changing routes, this unfortunately
-          // breaks the fadeOut animation
-          ? FloatingActionButton.extended(
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0.0, 0.5),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: pack.selected.isEmpty
+          ? const SizedBox.shrink()
+          : FilledButton.icon(
+              key: const ValueKey("pack-button"),
               onPressed: () => pack.seal(),
-              icon: const Icon(Icons.save),
-              label: Text(
-                "$sum sticker${sum > 1 ? "s" : ""} selected in the pack",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
-                    ),
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.secondary,
+                foregroundColor: colorScheme.onSecondary,
+                elevation: kFloatingBarElevation,
+                shadowColor: Colors.black,
+                padding: kPackButtonPadding,
+                textStyle: const TextStyle(
+                  fontSize: kPackButtonFontSize,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            )
-          : Container(),
+              icon: const Icon(Icons.save_outlined),
+              label: Text("Save pack · $total sticker${total > 1 ? "s" : ""}"),
+            ),
     );
   }
 }
