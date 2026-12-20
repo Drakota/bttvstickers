@@ -77,7 +77,6 @@ class _ClearableTextFieldState extends State<ClearableTextField> {
       controller: _textEditingController,
       autofocus: widget.autofocus,
       style: TextStyle(
-        // ignore: deprecated_member_use
         color: Theme.of(context).colorScheme.secondary,
         fontSize: kTextFieldFontSize,
       ),

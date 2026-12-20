@@ -1,5 +1,4 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/themes/button_color.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -76,8 +75,10 @@ class _OptionsCardState extends State<OptionsCard> {
           SvgPicture.asset(
             widget.options[_currentIndex].assetName,
             height: kNavBarIconHeight,
-            // ignore: deprecated_member_use
-            color: Theme.of(context).buttonColor,
+            colorFilter: ColorFilter.mode(
+              Theme.of(context).colorScheme.onSurfaceVariant,
+              BlendMode.srcIn,
+            ),
           ),
           const Spacer(
             flex: kIconFieldFlexSpacing,

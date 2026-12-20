@@ -26,7 +26,7 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor:
-          !small ? Theme.of(context).secondaryHeaderColor : Colors.transparent,
+          !small ? Theme.of(context).colorScheme.surfaceContainer : Colors.transparent,
       elevation: !small ? kNavBarElevation : 0.0,
       systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
           ? SystemUiOverlayStyle.light

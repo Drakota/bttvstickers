@@ -21,12 +21,12 @@ class EmoteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     Color bgColor = added
-        // ignore: deprecated_member_use
-        ? Theme.of(context).colorScheme.secondary
+        ? colorScheme.secondary
         : selected
-            ? Theme.of(context).hintColor
-            : Theme.of(context).cardColor;
+            ? colorScheme.outline
+            : colorScheme.surfaceContainerHighest;
 
     return own.Card(
       color: bgColor,
@@ -52,7 +52,9 @@ class EmoteTile extends StatelessWidget {
                 fit: BoxFit.fill,
                 child: Text(
                   emote.code,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: added ? colorScheme.onSecondary : null,
+                      ),
                 ),
               )
             ],
