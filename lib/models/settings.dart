@@ -19,9 +19,9 @@ class Settings extends ChangeNotifier implements JsonSerializable {
     notifyListeners();
   }
 
-  fromJson(Future<Map<String, dynamic>> futureJson) async {
+  Future<void> fromJson(Future<Map<String, dynamic>> futureJson) async {
     var json = await futureJson;
-    String? theme = json['theme'];
+    final theme = json['theme'] as String?;
     if (theme != null) {
       _theme = enumFromString(ThemeMode.values, theme) ?? ThemeMode.system;
     }
@@ -29,7 +29,7 @@ class Settings extends ChangeNotifier implements JsonSerializable {
   }
 
   @override
-  toJson() {
+  Map<String, dynamic> toJson() {
     return {'theme': _theme.toString()};
   }
 }

@@ -11,10 +11,10 @@ import 'package:material_ui/material_ui.dart';
 class HomeScreen extends StatefulWidget {
   static String routeName = "/";
 
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {

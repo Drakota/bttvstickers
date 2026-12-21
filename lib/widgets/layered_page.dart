@@ -10,10 +10,10 @@ class LayeredPage extends StatefulWidget {
   final void Function() onSettingsPressed;
 
   const LayeredPage({
-    Key? key,
+    super.key,
     required this.child,
     required this.onSettingsPressed,
-  }) : super(key: key);
+  });
 
   @override
   State<LayeredPage> createState() => _LayeredPageState();
@@ -140,7 +140,7 @@ List<Widget> sheetSlivers(BuildContext context, List<Widget> content) {
 class SheetCard extends StatelessWidget {
   final Widget child;
 
-  const SheetCard({Key? key, required this.child}) : super(key: key);
+  const SheetCard({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {

@@ -2,7 +2,7 @@ import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/routes.dart' as routes;
 import 'package:material_ui/material_ui.dart';
 
-Route createRoute(routes.Route route) {
+Route<void> createRoute(routes.Route route) {
   if (route.overlay) {
     return PageRouteBuilder(
       opaque: false,

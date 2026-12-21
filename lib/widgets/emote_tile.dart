@@ -9,14 +9,13 @@ class EmoteTile extends StatefulWidget {
   final bool added;
   final void Function() onTap;
 
-  EmoteTile({
-    Key? key,
+  const EmoteTile({
+    super.key,
     required this.emote,
     this.selected = false,
     this.added = false,
-    onTap,
-  }) : onTap = onTap ?? (() => {}),
-       super(key: key);
+    required this.onTap,
+  });
 
   @override
   State<EmoteTile> createState() => _EmoteTileState();

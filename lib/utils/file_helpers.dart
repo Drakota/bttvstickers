@@ -27,8 +27,7 @@ Future<File> writeToFile(File file, JsonSerializable data) async {
 
 Future<Map<String, dynamic>> getJsonFromFile(String fileName) async {
   var file = await getLocalFile(fileName);
-  Map<String, dynamic> json = jsonDecode(await file.readAsString());
-  return json;
+  return jsonDecode(await file.readAsString()) as Map<String, dynamic>;
 }
 
 void saveModelToJsonFile(JsonSerializable model, String fileName) async {

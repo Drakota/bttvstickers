@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ClearPackTile extends StatelessWidget {
-  const ClearPackTile({Key? key}) : super(key: key);
+  const ClearPackTile({super.key});
 
   Future<void> _confirmClear(BuildContext context, Pack pack) async {
     final confirmed = await showDialog<bool>(

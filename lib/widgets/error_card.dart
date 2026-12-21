@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 class ErrorCard extends StatelessWidget {
   final String error;
 
-  const ErrorCard({Key? key, this.error = ""}) : super(key: key);
+  const ErrorCard({super.key, this.error = ""});
 
   @override
   Widget build(BuildContext context) {

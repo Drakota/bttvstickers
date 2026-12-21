@@ -53,15 +53,15 @@ Future<List<Emote>> fetchEmotes({
     headers: kEmotesApiHeaders,
   );
   if (response.statusCode == 200) {
-    var result = jsonDecode(response.body) as List;
-    return result.map((item) {
+    final result = jsonDecode(response.body) as List<dynamic>;
+    return result.cast<Map<String, dynamic>>().map((item) {
       // Global emotes return the emote directly so if the value in the object's
       // key emote is null we just take the whole object
-      if (item['emote'] == null) {
+      final emote = item['emote'] as Map<String, dynamic>?;
+      if (emote == null) {
         return Emote.fromJson(item);
       }
 
-      var emote = item['emote'];
       // Offset doesn't work anymore for global emotes so we use the id
       emote['paginationId'] = item['id'];
       return Emote.fromJson(emote);

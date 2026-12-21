@@ -16,11 +16,10 @@ class NetworkEmoteList extends StatefulWidget {
   final Category category;
   final String? query;
 
-  const NetworkEmoteList({Key? key, required this.category, this.query})
-    : super(key: key);
+  const NetworkEmoteList({super.key, required this.category, this.query});
 
   @override
-  _NetworkEmoteListState createState() => _NetworkEmoteListState();
+  State<NetworkEmoteList> createState() => _NetworkEmoteListState();
 }
 
 class _NetworkEmoteListState extends State<NetworkEmoteList> {

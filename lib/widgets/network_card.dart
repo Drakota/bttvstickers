@@ -5,9 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class NetworkCard extends StatelessWidget {
   final void Function() onRefreshPressed;
 
-  NetworkCard({Key? key, onRefreshPressed})
-    : onRefreshPressed = onRefreshPressed ?? (() => {}),
-      super(key: key);
+  const NetworkCard({super.key, required this.onRefreshPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +26,12 @@ class NetworkCard extends StatelessWidget {
           ),
           const SizedBox(height: kErrorCardTextSpacing),
           ElevatedButton(
+            onPressed: onRefreshPressed,
             child: Text(
               "Refresh",
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(color: Theme.of(context).colorScheme.onSecondary),
             ),
-            onPressed: onRefreshPressed,
           ),
         ],
       ),

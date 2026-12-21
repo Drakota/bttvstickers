@@ -10,13 +10,13 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
 
   const NavBar({
-    Key? key,
+    super.key,
     this.small = false,
     this.centerTitle = false,
     this.title,
     this.leading,
     this.actions,
-  }) : super(key: key);
+  });
 
   @override
   Size get preferredSize =>

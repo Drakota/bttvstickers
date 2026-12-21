@@ -148,6 +148,7 @@ void main() {
                     imageUrl: "https://example.com/1.png",
                   ),
                   selected: selected,
+                  onTap: () {},
                 ),
               ),
             ),

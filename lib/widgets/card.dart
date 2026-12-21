@@ -8,15 +8,16 @@ class Card extends StatelessWidget {
   final Border? border;
   final bool addPadding;
 
-  Card({
-    Key? key,
+  const Card({
+    super.key,
     this.child,
     this.color,
     this.border,
     this.addPadding = true,
-    onTap,
-  }) : onTap = onTap ?? (() => {}),
-       super(key: key);
+    this.onTap = _doNothing,
+  });
+
+  static void _doNothing() {}
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +35,7 @@ class Card extends StatelessWidget {
           borderRadius: const BorderRadius.all(
             Radius.circular(kDefaultBorderRadius),
           ),
+          onTap: onTap,
           child: SizedBox(
             width: double.infinity,
             child: addPadding
@@ -43,7 +45,6 @@ class Card extends StatelessWidget {
                   )
                 : child,
           ),
-          onTap: onTap,
         ),
       ),
     );

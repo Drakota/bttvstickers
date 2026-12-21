@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class SettingsHeader extends StatelessWidget {
   final Animation<double> animation;
 
-  const SettingsHeader({Key? key, required this.animation}) : super(key: key);
+  const SettingsHeader({super.key, required this.animation});
 
   Widget _buildHomeContent(BuildContext context) {
     return Stack(

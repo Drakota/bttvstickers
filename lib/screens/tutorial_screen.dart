@@ -6,7 +6,7 @@ import 'package:bttvstickers/widgets/card.dart' as own;
 class TutorialScreen extends StatelessWidget {
   static String routeName = "/tutorial";
 
-  const TutorialScreen({Key? key}) : super(key: key);
+  const TutorialScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

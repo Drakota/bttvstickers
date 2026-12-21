@@ -9,17 +9,16 @@ class ClearableTextField extends StatefulWidget {
   final Duration debounceTime;
   final bool autofocus;
 
-  ClearableTextField({
-    Key? key,
+  const ClearableTextField({
+    super.key,
     this.debounceTime = const Duration(milliseconds: 0),
     this.autofocus = false,
     this.hintText = 'Enter text',
-    onChanged,
-  }) : onChanged = onChanged ?? (() => {}),
-       super(key: key);
+    required this.onChanged,
+  });
 
   @override
-  State<StatefulWidget> createState() {
+  State<ClearableTextField> createState() {
     return _ClearableTextFieldState();
   }
 }

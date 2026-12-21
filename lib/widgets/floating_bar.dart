@@ -13,13 +13,13 @@ class FloatingBar extends StatelessWidget {
   final void Function(String query) onQueryChanged;
 
   const FloatingBar({
-    Key? key,
+    super.key,
     required this.category,
     required this.searching,
     required this.onCategoryChanged,
     required this.onSearchToggled,
     required this.onQueryChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

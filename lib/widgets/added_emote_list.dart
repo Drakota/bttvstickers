@@ -10,10 +10,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 class AddedEmoteList extends StatefulWidget {
-  const AddedEmoteList({Key? key}) : super(key: key);
+  const AddedEmoteList({super.key});
 
   @override
-  _AddedEmoteListState createState() => _AddedEmoteListState();
+  State<AddedEmoteList> createState() => _AddedEmoteListState();
 }
 
 class _AddedEmoteListState extends State<AddedEmoteList> {
