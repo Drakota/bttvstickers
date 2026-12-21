@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flutter:
+    name: Flutter checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Run formatter
+        run: dart format --set-exit-if-changed .
+
+      - name: Run analyzer
+        run: flutter analyze .
+
+      - name: Run tests
+        run: flutter test
+
+  keyboard:
+    name: Keyboard tests
+    runs-on: ubuntu-latest
+    # build.gradle reads these even when nothing gets signed
+    env:
+      KEY_STORE_PASSWORD: ""
+      KEY_PASSWORD: ""
+      ALIAS: ""
+      KEY_PATH: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "gradle"
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      # Pull requests from forks can't read secrets, and the tests don't use Firebase
+      - name: Create placeholder Google services file
+        run: |
+          cat > android/app/google-services.json <<'JSON'
+          {
+            "project_info": { "project_number": "0", "project_id": "ci" },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:0:android:0",
+                  "android_client_info": { "package_name": "com.drakota.bttvstickers" }
+                },
+                "api_key": [{ "current_key": "ci" }]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+
+      # The Gradle wrapper isn't in the repository, Flutter creates it
+      - name: Generate Gradle wrapper
+        run: flutter build apk --config-only
+
+      - name: Run tests
+        run: ./gradlew :app:testDebugUnitTest
+        working-directory: android

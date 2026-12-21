@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Create signing key and Google services file
+        run: |
+          echo "$SIGNING_KEY" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/key.jks"
+          echo "$GOOGLE_SERVICES_FILE" | base64 --decode --ignore-garbage > android/app/google-services.json
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          GOOGLE_SERVICES_FILE: ${{ secrets.GOOGLE_SERVICES_FILE }}
+
+      - name: Build release APKs
+        run: flutter build apk --split-per-abi
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PATH: ${{ runner.temp }}/key.jks
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apks
+          path: "build/app/outputs/apk/release/*.apk"
+          if-no-files-found: error
+
+      - name: Build release appbundle
+        run: flutter build appbundle
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PATH: ${{ runner.temp }}/key.jks
+
+      - name: Upload appbundle artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-appbundle
+          path: "build/app/outputs/bundle/release/app-release.aab"
+          if-no-files-found: error
