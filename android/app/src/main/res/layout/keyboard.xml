@@ -1,35 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/Keyboard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@android:color/background_dark">
+    android:background="@color/keyboard_surface">
 
-    <GridView
-        android:id="@+id/EmoteList"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="250dp"
-        android:numColumns="4"
-        android:stretchMode="columnWidth" />
-    
-	<HorizontalScrollView
-		android:id="@+id/Toolbar"
-		android:layout_below="@id/EmoteList"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content">
+        android:layout_height="@dimen/keyboard_height"
+        tools:ignore="UselessParent">
 
-		<LinearLayout
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:orientation="horizontal">
-			<ImageButton
-				android:id="@+id/KeyboardSwitchBtn"
-				android:layout_width="50dp"
-				android:layout_height="50dp"
-				android:layout_gravity="center_vertical"
-				android:src="@drawable/ic_baseline_keyboard_24"
-				android:background="@drawable/ripple_rounded_button" />
-		</LinearLayout>
-	</HorizontalScrollView>
-</RelativeLayout>
+        <com.drakota.bttvstickers.EmoteGridView
+            android:id="@+id/EmoteList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:drawSelectorOnTop="false"
+            android:horizontalSpacing="@dimen/keyboard_gap"
+            android:listSelector="@android:color/transparent"
+            android:paddingStart="@dimen/keyboard_gap"
+            android:paddingTop="@dimen/keyboard_gap"
+            android:paddingEnd="@dimen/keyboard_gap"
+            android:paddingBottom="@dimen/keyboard_bar_clearance"
+            android:scrollbars="none"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="@dimen/keyboard_gap"
+            android:visibility="gone" />
+
+        <com.drakota.bttvstickers.EmptyPackView
+            android:id="@+id/EmptyPack"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="@dimen/keyboard_bar_clearance"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/Toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/keyboard_button_size"
+            android:layout_gravity="bottom"
+            android:layout_margin="@dimen/keyboard_bar_margin"
+            android:background="@drawable/keyboard_bar"
+            android:elevation="@dimen/keyboard_bar_elevation"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/KeyboardSwitchBtn"
+                android:layout_width="@dimen/keyboard_button_size"
+                android:layout_height="@dimen/keyboard_button_size"
+                android:background="@drawable/ripple_rounded_button"
+                android:contentDescription="@string/keyboard_switch"
+                android:src="@drawable/ic_baseline_keyboard_24" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/EditPackBtn"
+                android:layout_width="@dimen/keyboard_button_size"
+                android:layout_height="@dimen/keyboard_button_size"
+                android:background="@drawable/ripple_rounded_button"
+                android:contentDescription="@string/keyboard_edit_pack"
+                android:src="@drawable/ic_outline_edit_24" />
+
+            <ImageButton
+                android:id="@+id/BackspaceBtn"
+                android:layout_width="@dimen/keyboard_button_size"
+                android:layout_height="@dimen/keyboard_button_size"
+                android:background="@drawable/ripple_rounded_button"
+                android:contentDescription="@string/keyboard_backspace"
+                android:src="@drawable/ic_outline_backspace_24" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

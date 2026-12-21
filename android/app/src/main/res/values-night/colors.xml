@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="keyboard_surface">#FF0E0E10</color>
+    <!-- surfaceContainer at 65% over surface, like the app's floating bar without its blur -->
+    <color name="keyboard_bar">#FF19191C</color>
+    <color name="keyboard_bar_border">#14FFFFFF</color>
+    <color name="keyboard_icon">#FFE5E5E5</color>
+    <color name="keyboard_ripple">#1FFFFFFF</color>
+    <color name="keyboard_tile">#FF464649</color>
+    <color name="keyboard_tile_border">#40ADAAA5</color>
+    <color name="keyboard_empty_image">#12FFFFFF</color>
+    <color name="keyboard_empty_title">#61FFFFFF</color>
+    <color name="keyboard_empty_hint">#47FFFFFF</color>
+</resources>

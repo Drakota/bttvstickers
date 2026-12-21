@@ -9,10 +9,12 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.ContextThemeWrapper
+import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.GridView
 import android.widget.ImageButton
 import androidx.core.content.FileProvider
 import androidx.core.view.inputmethod.InputConnectionCompat
@@ -31,8 +33,7 @@ import java.util.concurrent.Future
 
 class StickerInputMethod : InputMethodService() {
     private val PACK_PATH_PATTERN = "%s/app_flutter/pack.json"
-    private val PORTRAIT_COLUMNS = 4
-    private val LANDSCAPE_COLUMNS = 8
+    private val SETTINGS_PATH_PATTERN = "%s/app_flutter/settings.json"
     private val TAG = "StickerInputMethod"
 
     private class PendingSend(val download: FutureTarget<File>, val task: Future<*>)
@@ -46,9 +47,11 @@ class StickerInputMethod : InputMethodService() {
     private val pendingSends = mutableListOf<PendingSend>()
     private var session = 0
 
-    private var emoteList: GridView? = null
+    private var emoteList: View? = null
+    private var emptyPack: View? = null
     private var packAdapter: PackAdapter? = null
     private var packReader: PackReader? = null
+    private var viewIsDark: Boolean? = null
 
     private fun commitImage(emote: JSONObject, file: File) {
         val inputConnection = currentInputConnection ?: return
@@ -125,7 +128,7 @@ class StickerInputMethod : InputMethodService() {
         worker.execute {
             try {
                 val emotes = reader.readIfChanged() ?: return@execute
-                mainHandler.post { adapter.updateEmotes(emotes) }
+                mainHandler.post { showEmotes(adapter, emotes) }
             } catch (e: IOException) {
                 Log.w(TAG, "Couldn't read the pack", e)
             } catch (e: JSONException) {
@@ -134,28 +137,72 @@ class StickerInputMethod : InputMethodService() {
         }
     }
 
+    private fun showEmotes(adapter: PackAdapter, emotes: JSONArray) {
+        // The view may have been replaced while the pack was read.
+        if (adapter !== packAdapter) return
+        adapter.updateEmotes(emotes)
+        val isEmpty = emotes.length() == 0
+        emoteList?.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        emptyPack?.visibility = if (isEmpty) View.VISIBLE else View.GONE
+    }
+
+    // settings.json is a few bytes, and reading it before the view is built avoids
+    // showing the keyboard in the wrong colors first.
+    private fun wantsDark(): Boolean {
+        val theme = ThemeSetting.read(File(String.format(SETTINGS_PATH_PATTERN, applicationInfo.dataDir)))
+        val systemIsDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        return theme.isDark(systemIsDark)
+    }
+
+    private fun themedContext(dark: Boolean): Context {
+        val override = Configuration()
+        override.uiMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
+        return ContextThemeWrapper(this, theme).apply { applyOverrideConfiguration(override) }
+    }
+
+    private fun openApp() {
+        val intent = packageManager.getLaunchIntentForPackage(packageName) ?: return
+        // Started from a service, so it needs a task of its own.
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+    }
+
+    // A key event rather than deleteSurroundingText, so a selection or a whole emoji gets deleted.
+    private fun backspace() {
+        if (currentInputConnection == null) return
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        emoteList?.numColumns =
-            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) PORTRAIT_COLUMNS
-            else LANDSCAPE_COLUMNS
+        // The theme may have been changed in the app since the view was built.
+        if (wantsDark() != viewIsDark) setInputView(onCreateInputView())
         loadPack()
     }
 
     override fun onCreateInputView(): View {
         val imeManager: InputMethodManager = applicationContext.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        val root: View = layoutInflater.inflate(R.layout.keyboard, null)
+        val dark = wantsDark()
+        val context = themedContext(dark)
+        val root: View = LayoutInflater.from(context).inflate(R.layout.keyboard, null)
+        root.padForSystemBars()
 
-        val keyboardSwitchBtn: ImageButton = root.findViewById(R.id.KeyboardSwitchBtn)
-        keyboardSwitchBtn.setOnClickListener {
-            imeManager.showInputMethodPicker()
-        }
+        val switchButton = root.findViewById<ImageButton>(R.id.KeyboardSwitchBtn)
+        switchButton.setOnClickListener { imeManager.showInputMethodPicker() }
+        // Android 13 and later offer their own switch keyboard button next to the keyboard.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) switchButton.visibility = View.GONE
+        root.findViewById<ImageButton>(R.id.EditPackBtn).setOnClickListener { openApp() }
+        root.findViewById<ImageButton>(R.id.BackspaceBtn).setOnClickListener { backspace() }
 
-        val adapter = PackAdapter(applicationContext, JSONArray(), this::commitContent)
-        val list: GridView = root.findViewById(R.id.EmoteList)
+        val adapter = PackAdapter(context, JSONArray(), this::commitContent)
+        val list: EmoteGridView = root.findViewById(R.id.EmoteList)
         list.adapter = adapter
         emoteList = list
+        emptyPack = root.findViewById(R.id.EmptyPack)
         packAdapter = adapter
+        viewIsDark = dark
         // A fresh reader, so the new view gets filled even if pack.json didn't change.
         packReader = PackReader(File(String.format(PACK_PATH_PATTERN, applicationInfo.dataDir)))
         return root
