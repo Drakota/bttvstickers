@@ -42,6 +42,29 @@ class PackReaderTest {
     }
 
     @Test
+    fun readsAPackSavedByTheCurrentApp() {
+        // Byte for byte what the current app writes (see test/pack_file_test.dart), so saved packs keep showing.
+        packFile().writeText(
+            """{"emotes":[""" +
+                """{"id":"5ada077451d4120ea3918426","code":"monkaS","imageType":"png",""" +
+                """"imageUrl":"https://cdn.betterttv.net/emote/5ada077451d4120ea3918426/3x.png"},""" +
+                """{"id":"566ca04265dbbdab32ec054a","code":"catJAM","imageType":"gif",""" +
+                """"imageUrl":"https://cdn.betterttv.net/emote/566ca04265dbbdab32ec054a/3x.gif"}""" +
+                """]}"""
+        )
+
+        val emotes = PackReader(packFile()).readIfChanged()!!
+
+        assertEquals(2, emotes.length())
+        assertEquals("monkaS", emotes.getJSONObject(0).getString("code"))
+        assertEquals("gif", emotes.getJSONObject(1).getString("imageType"))
+        assertEquals(
+            "https://cdn.betterttv.net/emote/566ca04265dbbdab32ec054a/3x.gif",
+            emotes.getJSONObject(1).getString("imageUrl"),
+        )
+    }
+
+    @Test
     fun neverChangesThePack() {
         packFile().writeText(packJson)
         val reader = PackReader(packFile())

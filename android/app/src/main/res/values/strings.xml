@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_switch">Switch keyboard</string>
+    <string name="keyboard_edit_pack">Edit pack</string>
+    <string name="keyboard_backspace">Backspace</string>
+    <string name="empty_pack_title">Seems empty here…</string>
+    <string name="empty_pack_hint">Tap emotes in Top, Trending, New or Global, then save them to your pack.</string>
+</resources>

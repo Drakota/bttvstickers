@@ -35,6 +35,7 @@ class PackAdapter(var context: Context, var emotes: JSONArray, var commitContent
         val emote = emotes.get(position) as JSONObject
         val view = convertView ?: inflator.inflate(R.layout.emote, parent, false)
 
+        view.contentDescription = emote.optString("code")
         view.setOnClickListener(View.OnClickListener { _ ->
             commitContent(emote)
             Utils.performHapticFeedback(context, 15)

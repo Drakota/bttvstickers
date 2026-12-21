@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/keyboard_tile" />
+    <stroke android:width="@dimen/keyboard_border_width" android:color="@color/keyboard_tile_border" />
+    <corners android:radius="@dimen/emote_tile_radius" />
+</shape>
