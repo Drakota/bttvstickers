@@ -1,0 +1,16 @@
+name: Setup Flutter
+description: Installs the Flutter version the app is built with and its pub dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: "3.50.3"
+        channel: "stable"
+        cache: true
+
+    - name: Download pub dependencies
+      run: flutter pub get
+      shell: bash
