@@ -1,5 +1,4 @@
 import 'package:bttvstickers/screens/home_screen.dart';
-import 'package:bttvstickers/screens/search_screen.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
 import 'package:bttvstickers/screens/tutorial_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +6,15 @@ import 'package:material_ui/material_ui.dart';
 class Route {
   WidgetBuilder builder;
   TransitionSettings? transitionSettings;
+  // Drawn over the previous page, which stays visible while the new page
+  // animates its own parts in
+  bool overlay;
 
-  Route({required this.builder, this.transitionSettings});
+  Route({
+    required this.builder,
+    this.transitionSettings,
+    this.overlay = false,
+  });
 }
 
 class TransitionSettings {
@@ -21,13 +27,9 @@ final Map<String, Route> routes = {
   HomeScreen.routeName: Route(
     builder: (context) => const HomeScreen(),
   ),
-  SearchScreen.routeName: Route(
-    builder: (context) => const SearchScreen(),
-  ),
   SettingsScreen.routeName: Route(
     builder: (context) => const SettingsScreen(),
-    transitionSettings:
-        TransitionSettings(startPosition: const Offset(0.0, 1.0)),
+    overlay: true,
   ),
   TutorialScreen.routeName: Route(
     builder: (context) => const TutorialScreen(),

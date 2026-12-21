@@ -1,101 +1,112 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/models/settings.dart';
-import 'package:bttvstickers/widgets/clear_pack_card.dart';
-import 'package:bttvstickers/widgets/navbar.dart';
-import 'package:bttvstickers/widgets/options_card.dart';
-import 'package:bttvstickers/widgets/rate_app_card.dart';
-import 'package:bttvstickers/widgets/svg_button_icon.dart';
-import 'package:bttvstickers/widgets/tutorial_card.dart';
-import 'package:bttvstickers/widgets/versioning_card.dart';
+import 'package:bttvstickers/screens/tutorial_screen.dart';
+import 'package:bttvstickers/widgets/clear_pack_tile.dart';
+import 'package:bttvstickers/widgets/settings_header.dart';
+import 'package:bttvstickers/widgets/settings_tile.dart';
+import 'package:bttvstickers/widgets/theme_selector.dart';
+import 'package:bttvstickers/widgets/version_footer.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
   static String routeName = "/settings";
 
   const SettingsScreen({Key? key}) : super(key: key);
 
-  Widget generateSettingOptions(Orientation orientation) {
-    var options = Padding(
-      padding: const EdgeInsets.all(kDefaultPadding),
-      child: Column(
-        children: <Widget>[
-          Consumer<Settings>(
-            builder: (context, settings, child) => OptionsCard(
-              fieldName: "Theme",
-              defaultValue: settings.theme,
-              options: [
-                Option(
-                  assetName: "assets/icons/sun.svg",
-                  value: ThemeMode.light,
-                  displayName: "Light",
-                ),
-                Option(
-                  assetName: "assets/icons/moon.svg",
-                  value: ThemeMode.dark,
-                  displayName: "Dark",
-                ),
-                Option(
-                  assetName: "assets/icons/light-bulb.svg",
-                  value: ThemeMode.system,
-                  displayName: "System",
-                ),
-              ],
-              onChange: (selectedOption) =>
-                  settings.theme = selectedOption.value,
+  @override
+  Widget build(BuildContext context) {
+    final animation = CurvedAnimation(
+      parent: ModalRoute.of(context)?.animation ??
+          const AlwaysStoppedAnimation(1.0),
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Column(
+        children: [
+          SettingsHeader(animation: animation),
+          Expanded(
+            // The home screen's header stays put, only the card slides in
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0.0, 1.0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: const _SettingsCard(),
             ),
           ),
-          Container(
-            height: kErrorCardTextSpacing,
-          ),
-          const ClearPackCard(),
-          if (orientation == Orientation.portrait) const Spacer(),
-          Container(
-            height: kErrorCardTextSpacing,
-          ),
-          const TutorialCard(),
-          Container(
-            height: kErrorCardTextSpacing,
-          ),
-          const RateAppCard(),
-          Container(
-            height: kErrorCardTextSpacing,
-          ),
-          const VersioningCard(),
         ],
       ),
     );
-
-    return orientation == Orientation.portrait
-        ? options
-        : SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: options,
-          );
   }
+}
+
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kSmallNavBarHeight),
-        child: NavBar(
-          small: true,
-          centerTitle: true,
-          title: Text(
-            "Settings",
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          leading: SvgButtonIcon(
-            assetName: "assets/icons/x.svg",
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(kLayerRadius),
         ),
       ),
-      body: OrientationBuilder(
-        builder: (context, orientation) => generateSettingOptions(orientation),
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            kSettingsSpacing,
+            kSettingsSpacing,
+            kSettingsSpacing,
+            kSettingsSpacing + bottomInset,
+          ),
+          child: ConstrainedBox(
+            // Fill the card so the version can sit at the bottom
+            constraints: BoxConstraints(
+              minHeight:
+                  constraints.maxHeight - kSettingsSpacing * 2 - bottomInset,
+            ),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SettingsSubheader("Theme"),
+                  const ThemeSelector(),
+                  const SizedBox(height: kSettingsSectionSpacing),
+                  const SettingsSubheader("Help"),
+                  SettingsGroup(
+                    children: [
+                      SettingsRow(
+                        icon: Icons.help_outline,
+                        title: "Tutorial",
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          TutorialScreen.routeName,
+                        ),
+                      ),
+                      SettingsRow(
+                        icon: Icons.star_outline_rounded,
+                        title: "Rate the app",
+                        onTap: () => InAppReview.instance.openStoreListing(),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  const SizedBox(height: kSettingsSectionSpacing),
+                  const ClearPackTile(),
+                  const SizedBox(height: kSettingsSpacing),
+                  const VersionFooter(),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class NetworkCard extends StatelessWidget {
   final void Function() onRefreshPressed;
@@ -19,14 +18,7 @@ class NetworkCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          SvgPicture.asset(
-            "assets/icons/broadcast.svg",
-            colorFilter: ColorFilter.mode(
-              Theme.of(context).colorScheme.onSurfaceVariant,
-              BlendMode.srcIn,
-            ),
-            width: kNetworkCardImageWidth,
-          ),
+          const Icon(Icons.wifi_off_rounded, size: kNetworkCardImageWidth),
           Text(
             "No Internet connection",
             style: Theme.of(context).textTheme.titleLarge,

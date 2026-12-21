@@ -6,6 +6,7 @@ import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/services/fetch_emotes.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
+import 'package:bttvstickers/widgets/layered_page.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/network_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,18 +130,30 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
               onRefreshPressed: () => _futureEmotes = getEmotes(),
             );
           }
-          return Padding(
-            padding: const EdgeInsets.all(kDefaultPadding),
-            child: card,
+          return SheetCard(
+            child: Padding(
+              // Stop above the floating bar
+              padding: EdgeInsets.fromLTRB(
+                kDefaultPadding,
+                0.0,
+                kDefaultPadding,
+                kFloatingBarInset + MediaQuery.of(context).padding.bottom,
+              ),
+              child: card,
+            ),
           );
         }
         return OrientationBuilder(
           builder: (context, orientation) => CustomScrollView(
             controller: _scrollController,
-            physics: const BouncingScrollPhysics(),
-            slivers: [
+            slivers: sheetSlivers(context, [
               SliverPadding(
-                padding: const EdgeInsets.all(kDefaultPadding),
+                padding: const EdgeInsets.fromLTRB(
+                  kDefaultPadding,
+                  0.0,
+                  kDefaultPadding,
+                  kDefaultPadding,
+                ),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: orientation == Orientation.portrait
@@ -168,8 +181,12 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
                       child: CircularProgressIndicator(),
                     ),
                   ),
-                )
-            ],
+                ),
+              // Lets the last row scroll above the floating bar
+              const SliverToBoxAdapter(
+                child: SizedBox(height: kFloatingBarClearance),
+              ),
+            ]),
           ),
         );
       },
