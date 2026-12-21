@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/services/error_reporter.dart';
 import 'package:bttvstickers/services/fetch_emotes.dart';
 import 'package:bttvstickers/widgets/emote_grid.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/network_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class NetworkEmoteList extends StatefulWidget {
   final Category category;
@@ -31,6 +33,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
 
   Future<List<Emote>> getEmotes() async {
     final generation = _generation;
+    final errorReporter = Provider.of<ErrorReporter>(context, listen: false);
     setState(() {
       _loading = true;
     });
@@ -42,16 +45,25 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
     var query = (widget.query != null && widget.query!.length >= 3)
         ? widget.query
         : null;
-    var result = await fetchEmotes(
-      category: widget.category,
-      query: query,
-      // Pagination with offset seems to only work for
-      // shared emotes with a query
-      offset: query != null ? _offset : null,
-      // The API for shared needs to know the last id of our
-      // list of emotes to paginate
-      before: before,
-    );
+    List<Emote> result;
+    try {
+      result = await fetchEmotes(
+        category: widget.category,
+        query: query,
+        // Pagination with offset seems to only work for
+        // shared emotes with a query
+        offset: query != null ? _offset : null,
+        // The API for shared needs to know the last id of our
+        // list of emotes to paginate
+        before: before,
+      );
+    } on SocketException {
+      // Being offline isn't a problem with the app
+      rethrow;
+    } catch (error, stack) {
+      errorReporter.report(error, stack, reason: 'while fetching emotes');
+      rethrow;
+    }
     if (generation != _generation) return _emotes;
 
     if (widget.category == Category.global && _emotes.isNotEmpty) {
@@ -70,6 +82,8 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
     });
     return _emotes;
   }
+
+  void _refresh() => _futureEmotes = getEmotes();
 
   void _scrollListener() {
     // If we are at the bottom of the scroller fetch more emotes
@@ -116,13 +130,16 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
     return FutureBuilder<List<Emote>>(
       future: _futureEmotes,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          Widget card = ErrorCard(error: snapshot.error.toString());
+        // The snapshot keeps its last error while another request runs, and
+        // after the search is cleared
+        final error = snapshot.connectionState == ConnectionState.done
+            ? snapshot.error
+            : null;
+        if (error != null) {
+          Widget card = ErrorCard(onRefreshPressed: _refresh);
           // Device not connected to the internet
-          if (snapshot.error is SocketException) {
-            card = NetworkCard(
-              onRefreshPressed: () => _futureEmotes = getEmotes(),
-            );
+          if (error is SocketException) {
+            card = NetworkCard(onRefreshPressed: _refresh);
           }
           return SheetCard(
             child: Padding(

@@ -1,5 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
+import 'package:bttvstickers/widgets/refresh_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NetworkCard extends StatelessWidget {
@@ -25,14 +26,7 @@ class NetworkCard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
-          ElevatedButton(
-            onPressed: onRefreshPressed,
-            child: Text(
-              "Refresh",
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(color: Theme.of(context).colorScheme.onSecondary),
-            ),
-          ),
+          RefreshButton(onPressed: onRefreshPressed),
         ],
       ),
     );

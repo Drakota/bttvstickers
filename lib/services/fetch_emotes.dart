@@ -1,9 +1,21 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:http/http.dart' as http;
+
+/// Safe to report as it is: it never holds the search or the response.
+class FetchEmotesException implements Exception {
+  const FetchEmotesException(this.path, this.message);
+
+  final String path;
+  final String message;
+
+  @override
+  String toString() => 'FetchEmotesException: $message ($path)';
+}
 
 Future<List<Emote>> fetchEmotes({
   required Category category,
@@ -48,11 +60,12 @@ Future<List<Emote>> fetchEmotes({
       break;
   }
 
-  final response = await http.get(
-    Uri.parse("$url?$queryString"),
-    headers: kEmotesApiHeaders,
-  );
-  if (response.statusCode == 200) {
+  final uri = Uri.parse("$url?$queryString");
+  try {
+    final response = await http.get(uri, headers: kEmotesApiHeaders);
+    if (response.statusCode != HttpStatus.ok) {
+      throw FetchEmotesException(uri.path, 'status ${response.statusCode}');
+    }
     final result = jsonDecode(response.body) as List<dynamic>;
     return result.cast<Map<String, dynamic>>().map((item) {
       // Global emotes return the emote directly so if the value in the object's
@@ -66,9 +79,18 @@ Future<List<Emote>> fetchEmotes({
       emote['paginationId'] = item['id'];
       return Emote.fromJson(emote);
     }).toList();
-  } else {
-    throw Exception(
-      'Failure while fetching emotes...\nError: ${response.body}',
+  } on SocketException {
+    // Also a ClientException when it comes from the http package
+    rethrow;
+  } on http.ClientException catch (error, stack) {
+    Error.throwWithStackTrace(
+      FetchEmotesException(uri.path, error.message),
+      stack,
+    );
+  } on FormatException catch (error, stack) {
+    Error.throwWithStackTrace(
+      FetchEmotesException(uri.path, error.message),
+      stack,
     );
   }
 }
