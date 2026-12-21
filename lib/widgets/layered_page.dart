@@ -49,7 +49,7 @@ class _LayeredPageState extends State<LayeredPage> {
         : SystemUiOverlayStyle.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlayStyle.copyWith(statusBarColor: headerColor),
+      value: overlayStyle,
       child: ColoredBox(
         color: headerColor,
         child: Stack(
