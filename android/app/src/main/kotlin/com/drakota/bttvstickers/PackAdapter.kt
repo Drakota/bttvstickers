@@ -10,10 +10,19 @@ import com.bumptech.glide.Glide
 
 
 class PackAdapter(var context: Context, var emotes: List<Emote>, var commitContent: (emote: Emote) -> Unit) : BaseAdapter() {
+    private val SENDING_ALPHA = 0.3f
+
     private val inflator: LayoutInflater = LayoutInflater.from(context)
+    private var sendingUrls: Set<String> = emptySet()
 
     fun updateEmotes(emotes: List<Emote>) {
         this.emotes = emotes
+        notifyDataSetChanged()
+    }
+
+    fun updateSending(imageUrls: Set<String>) {
+        if (imageUrls == sendingUrls) return
+        sendingUrls = imageUrls
         notifyDataSetChanged()
     }
 
@@ -42,6 +51,9 @@ class PackAdapter(var context: Context, var emotes: List<Emote>, var commitConte
 
         val imageView = view.findViewById<ImageView>(R.id.EmoteImage)
         Glide.with(context).load(emote.imageUrl).into(imageView)
+        val isSending = emote.imageUrl in sendingUrls
+        imageView.alpha = if (isSending) SENDING_ALPHA else 1f
+        view.findViewById<View>(R.id.EmoteSending).visibility = if (isSending) View.VISIBLE else View.GONE
         return view
     }
 }

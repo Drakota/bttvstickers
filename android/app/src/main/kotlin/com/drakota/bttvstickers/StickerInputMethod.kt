@@ -22,9 +22,13 @@ import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.FutureTarget
+import com.drakota.bttvstickers.whatsapp.WhatsAppSticker
+import com.drakota.bttvstickers.whatsapp.WhatsAppStickerCache
 import org.json.JSONException
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -33,9 +37,17 @@ import java.util.concurrent.Future
 class StickerInputMethod : InputMethodService() {
     private val PACK_PATH_PATTERN = "%s/app_flutter/pack.json"
     private val SETTINGS_PATH_PATTERN = "%s/app_flutter/settings.json"
+    private val WHATSAPP_STICKERS_DIR = "whatsapp_stickers"
     private val TAG = "StickerInputMethod"
 
-    private class PendingSend(val download: FutureTarget<File>, val task: Future<*>)
+    // Most sends are quicker than this, and a spinner would only flash.
+    private val SLOW_SEND_MS = 300L
+
+    private class Sticker(val file: File, val mimeType: String)
+
+    private class PendingSend(val imageUrl: String, val download: FutureTarget<File>, val task: Future<*>) {
+        var isSlow = false
+    }
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -69,17 +81,17 @@ class StickerInputMethod : InputMethodService() {
         inputConnection.commitText(emoteText(emote.code, textBefore), 1)
     }
 
-    private fun commitImage(emote: Emote, file: File) {
+    private fun commitImage(emote: Emote, sticker: Sticker) {
         val inputConnection = currentInputConnection ?: return
         val editorInfo = currentInputEditorInfo ?: return
         val contentUri = FileProvider.getUriForFile(
             applicationContext,
             applicationContext.packageName + ".fileProvider",
-            file
+            sticker.file
         )
         val inputContentInfo = InputContentInfoCompat(
                 contentUri,
-                ClipDescription(emote.code, arrayOf(mimeTypeOf(emote))),
+                ClipDescription(emote.code, arrayOf(sticker.mimeType)),
                 null
         )
         var flags = 0
@@ -94,15 +106,42 @@ class StickerInputMethod : InputMethodService() {
         }
         val sent = InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
         // Some fields declare image types but still refuse the image.
-        if (!sent) commitName(emote)
+        if (!sent) {
+            if (sticker.mimeType == WhatsAppSticker.MIME_TYPE) {
+                reportHandledError(
+                    IllegalStateException("The field refused the sticker"),
+                    "while sending a WhatsApp sticker",
+                    emote.imageUrl,
+                )
+                commitContent(emote, allowWhatsAppSticker = false)
+            } else {
+                commitName(emote)
+            }
+        }
     }
 
-    private fun commitContent(emote: Emote) {
+    private fun whatsAppSticker(emote: Emote, gif: () -> File, cacheDir: File): Sticker? =
+        WhatsAppStickerCache(File(cacheDir, WHATSAPP_STICKERS_DIR))
+            .getOrCreate(
+                emote.imageUrl,
+                onFailure = {
+                    // A failed or cancelled download says nothing about the conversion.
+                    if (it !is ExecutionException && it !is CancellationException) {
+                        reportHandledError(it, "while making a WhatsApp sticker", emote.imageUrl)
+                    }
+                },
+            ) { WhatsAppSticker(applicationContext).fromGif(gif()) }
+            ?.let { Sticker(it, WhatsAppSticker.MIME_TYPE) }
+
+    private fun commitContent(emote: Emote, allowWhatsAppSticker: Boolean = true) {
+        val editorInfo = currentInputEditorInfo ?: return
         val cacheDir = applicationContext.externalCacheDir
         if (cacheDir == null) {
             Log.w(TAG, "No cache directory to send the sticker from")
             return
         }
+        val forWhatsApp = allowWhatsAppSticker &&
+            WhatsAppSticker.isWanted(EditorInfoCompat.getContentMimeTypes(editorInfo), emote.imageType)
         val sendSession = session
         val download = Glide
                 .with(applicationContext)
@@ -112,12 +151,15 @@ class StickerInputMethod : InputMethodService() {
 
         val task = worker.submit {
             val result = runCatching {
-                val cacheFile = StickerCache(cacheDir).newFile(emote.imageType)
-                download.get().copyTo(cacheFile, true)
-                cacheFile
+                val converted = if (forWhatsApp) whatsAppSticker(emote, download::get, cacheDir) else null
+                converted ?: Sticker(
+                    download.get().copyTo(StickerCache(cacheDir).newFile(emote.imageType), true),
+                    mimeTypeOf(emote),
+                )
             }
             mainHandler.post {
                 pendingSends.removeAll { it.download === download }
+                showSlowSends()
                 Glide.with(applicationContext).clear(download)
                 // The editor may have changed while the sticker downloaded.
                 if (sendSession != session) return@post
@@ -126,7 +168,16 @@ class StickerInputMethod : InputMethodService() {
                     .onFailure { Log.w(TAG, "Couldn't send the sticker", it) }
             }
         }
-        pendingSends.add(PendingSend(download, task))
+        val send = PendingSend(emote.imageUrl, download, task)
+        pendingSends.add(send)
+        mainHandler.postDelayed({
+            send.isSlow = true
+            showSlowSends()
+        }, SLOW_SEND_MS)
+    }
+
+    private fun showSlowSends() {
+        packAdapter?.updateSending(pendingSends.filter { it.isSlow }.map { it.imageUrl }.toSet())
     }
 
     private fun cancelPendingSends() {
@@ -136,6 +187,7 @@ class StickerInputMethod : InputMethodService() {
             Glide.with(applicationContext).clear(send.download)
         }
         pendingSends.clear()
+        showSlowSends()
     }
 
     private fun loadPack() {
@@ -218,6 +270,7 @@ class StickerInputMethod : InputMethodService() {
         emoteList = list
         emptyPack = root.findViewById(R.id.EmptyPack)
         packAdapter = adapter
+        showSlowSends()
         viewIsDark = dark
         // A fresh reader, so the new view gets filled even if pack.json didn't change.
         packReader = PackReader(File(String.format(PACK_PATH_PATTERN, applicationInfo.dataDir)))
