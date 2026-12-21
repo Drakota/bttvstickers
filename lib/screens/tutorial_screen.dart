@@ -4,9 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
 
 class TutorialScreen extends StatelessWidget {
-  static String routeName = "/tutorial";
+  static const routeName = "/tutorial";
 
   const TutorialScreen({super.key});
+
+  static Route<void> route() => MaterialPageRoute(
+    settings: const RouteSettings(name: routeName),
+    builder: (context) => const TutorialScreen(),
+  );
 
   @override
   Widget build(BuildContext context) {

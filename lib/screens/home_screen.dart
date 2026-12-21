@@ -9,8 +9,6 @@ import 'package:bttvstickers/widgets/pack_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatefulWidget {
-  static String routeName = "/";
-
   const HomeScreen({super.key});
 
   @override
@@ -38,8 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildPage(Widget list) {
     return LayeredPage(
-      onSettingsPressed: () =>
-          Navigator.pushNamed(context, SettingsScreen.routeName),
+      onSettingsPressed: () => Navigator.push(context, SettingsScreen.route()),
       child: list,
     );
   }
@@ -79,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
               bottom: 0,
               height:
                   kFloatingBarScrimHeight +
-                  MediaQuery.of(context).padding.bottom,
+                  MediaQuery.paddingOf(context).bottom,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(

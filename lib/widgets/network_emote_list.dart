@@ -4,7 +4,7 @@ import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/services/fetch_emotes.dart';
-import 'package:bttvstickers/widgets/pack_emote_tile.dart';
+import 'package:bttvstickers/widgets/emote_grid.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/network_card.dart';
@@ -131,51 +131,28 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
                 kDefaultPadding,
                 0.0,
                 kDefaultPadding,
-                kFloatingBarInset + MediaQuery.of(context).padding.bottom,
+                kFloatingBarInset + MediaQuery.paddingOf(context).bottom,
               ),
               child: card,
             ),
           );
         }
-        return OrientationBuilder(
-          builder: (context, orientation) => CustomScrollView(
-            controller: _scrollController,
-            slivers: sheetSlivers(context, [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  kDefaultPadding,
-                  0.0,
-                  kDefaultPadding,
-                  kDefaultPadding,
-                ),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: orientation == Orientation.portrait
-                        ? kEmoteListVerticalItemCount
-                        : kEmoteListHorizontalItemCount,
-                    crossAxisSpacing: kEmoteListSpacing,
-                    mainAxisSpacing: kEmoteListSpacing,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (BuildContext context, int index) =>
-                        PackEmoteTile(emote: _emotes[index]),
-                    childCount: _emotes.length,
-                  ),
+        return CustomScrollView(
+          controller: _scrollController,
+          slivers: sheetSlivers(context, [
+            EmoteGrid(emotes: _emotes, bottomPadding: kDefaultPadding),
+            if (_loading)
+              const SliverPadding(
+                padding: EdgeInsets.all(kDefaultPadding),
+                sliver: SliverToBoxAdapter(
+                  child: Center(child: CircularProgressIndicator()),
                 ),
               ),
-              if (_loading)
-                const SliverPadding(
-                  padding: EdgeInsets.all(kDefaultPadding),
-                  sliver: SliverToBoxAdapter(
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ),
-              // Lets the last row scroll above the floating bar
-              const SliverToBoxAdapter(
-                child: SizedBox(height: kFloatingBarClearance),
-              ),
-            ]),
-          ),
+            // Lets the last row scroll above the floating bar
+            const SliverToBoxAdapter(
+              child: SizedBox(height: kFloatingBarClearance),
+            ),
+          ]),
         );
       },
     );
