@@ -286,6 +286,36 @@ void main() {
     });
   });
 
+  testWidgets('Selecting an emote only rebuilds its tile', (
+    WidgetTester tester,
+  ) async {
+    _setScreenSize(tester, const Size(412, 800));
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      List<EmoteTile> tiles() =>
+          tester.widgetList<EmoteTile>(find.byType(EmoteTile)).toList();
+      // A tile that wasn't rebuilt keeps the same widget
+      int rebuilt(List<EmoteTile> before) => [
+        for (final (i, tile) in tiles().indexed)
+          if (!identical(tile, before[i])) tile,
+      ].length;
+
+      final initial = tiles();
+      expect(initial.length, greaterThan(1));
+
+      for (final code in ["emote0", "emote1", "emote0"]) {
+        final before = tiles();
+        await _tap(tester, find.text(code));
+        expect(tiles(), hasLength(before.length));
+        expect(rebuilt(before), 1);
+      }
+      expect(
+        tester.widget<EmoteTile>(find.byType(EmoteTile).at(1)).selected,
+        isTrue,
+      );
+    });
+  });
+
   testWidgets('Settings button follows the scroll position', (
     WidgetTester tester,
   ) async {

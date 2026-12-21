@@ -3,14 +3,12 @@ import 'dart:io';
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
 import 'package:bttvstickers/models/emote.dart';
-import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/services/fetch_emotes.dart';
-import 'package:bttvstickers/widgets/emote_tile.dart';
+import 'package:bttvstickers/widgets/pack_emote_tile.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/network_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class NetworkEmoteList extends StatefulWidget {
   final Category category;
@@ -115,8 +113,6 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
 
   @override
   Widget build(BuildContext context) {
-    final pack = Provider.of<Pack>(context);
-
     return FutureBuilder<List<Emote>>(
       future: _futureEmotes,
       builder: (context, snapshot) {
@@ -161,12 +157,8 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
                     mainAxisSpacing: kEmoteListSpacing,
                   ),
                   delegate: SliverChildBuilderDelegate(
-                    (BuildContext context, int index) => EmoteTile(
-                      emote: _emotes[index],
-                      selected: pack.isEmoteSelected(_emotes[index]),
-                      added: pack.isEmoteAdded(_emotes[index]),
-                      onTap: () => pack.toggleSelection(_emotes[index]),
-                    ),
+                    (BuildContext context, int index) =>
+                        PackEmoteTile(emote: _emotes[index]),
                     childCount: _emotes.length,
                   ),
                 ),

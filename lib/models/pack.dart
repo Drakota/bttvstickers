@@ -1,13 +1,14 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/extensions/first_where_or_null.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/json_serializable.dart';
 import 'package:bttvstickers/utils/file_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Pack extends ChangeNotifier implements JsonSerializable {
-  List<Emote> _added = [];
-  List<Emote> _selected = [];
+  // Keyed by id for quick lookups. Maps keep insertion order, which is the
+  // order the pack is shown and saved in
+  Map<String, Emote> _added = {};
+  final Map<String, Emote> _selected = {};
   bool _isEditing = false;
   // The saved pack keeps its emotes until the edited one is saved over it
   bool _hasSavedEmotes = false;
@@ -17,8 +18,8 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     fromJson(getJsonFromFile(_fileName));
   }
 
-  List<Emote> get selected => _selected;
-  List<Emote> get added => _added;
+  Iterable<Emote> get selected => _selected.values;
+  Iterable<Emote> get added => _added.values;
   // From the first toggled emote until the pack is saved or cleared
   bool get isEditing => _isEditing;
   bool get canClear =>
@@ -27,20 +28,20 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   void toggleSelection(Emote emote) {
     _isEditing = true;
     if (isEmoteAdded(emote)) {
-      _added.removeWhere((e) => e.id == emote.id);
-      _selected += _added;
+      _added.remove(emote.id);
+      _selected.addAll(_added);
       _added.clear();
     } else if (!isEmoteSelected(emote)) {
-      _selected.add(emote);
+      _selected[emote.id] = emote;
     } else {
-      _selected.removeWhere((e) => e.id == emote.id);
+      _selected.remove(emote.id);
     }
     notifyListeners();
   }
 
   void seal() {
     _isEditing = false;
-    _added += _selected;
+    _added.addAll(_selected);
     _selected.clear();
     _hasSavedEmotes = _added.isNotEmpty;
     saveModelToJsonFile(this, _fileName);
@@ -56,19 +57,16 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     notifyListeners();
   }
 
-  bool isEmoteAdded(Emote emote) {
-    return _added.firstWhereOrNull((e) => e.id == emote.id) != null;
-  }
+  bool isEmoteAdded(Emote emote) => _added.containsKey(emote.id);
 
-  bool isEmoteSelected(Emote emote) {
-    return _selected.firstWhereOrNull((e) => e.id == emote.id) != null;
-  }
+  bool isEmoteSelected(Emote emote) => _selected.containsKey(emote.id);
 
   Future<void> fromJson(Future<Map<String, dynamic>> futureJson) async {
     var json = await futureJson;
     final emotes = json['emotes'] as List<dynamic>?;
     if (emotes != null) {
-      _added = emotes.cast<Map<String, dynamic>>().map(Emote.fromJson).toList();
+      final saved = emotes.cast<Map<String, dynamic>>().map(Emote.fromJson);
+      _added = {for (final emote in saved) emote.id: emote};
       _hasSavedEmotes = _added.isNotEmpty;
     }
     notifyListeners();
@@ -76,6 +74,6 @@ class Pack extends ChangeNotifier implements JsonSerializable {
 
   @override
   Map<String, dynamic> toJson() {
-    return {'emotes': _added.map((e) => e.toJson()).toList()};
+    return {'emotes': _added.values.map((e) => e.toJson()).toList()};
   }
 }

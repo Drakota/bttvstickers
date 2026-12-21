@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
-import 'package:bttvstickers/widgets/emote_tile.dart';
+import 'package:bttvstickers/widgets/pack_emote_tile.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -34,7 +34,6 @@ class _AddedEmoteListState extends State<AddedEmoteList> {
 
   @override
   Widget build(BuildContext context) {
-    final pack = Provider.of<Pack>(context);
     if (_addedEmotes.isEmpty) return const _EmptyPack();
     final emotes = _addedEmotes.values.toList();
 
@@ -57,12 +56,8 @@ class _AddedEmoteListState extends State<AddedEmoteList> {
                 mainAxisSpacing: kEmoteListSpacing,
               ),
               delegate: SliverChildBuilderDelegate(
-                (BuildContext context, int index) => EmoteTile(
-                  emote: emotes[index],
-                  selected: pack.isEmoteSelected(emotes[index]),
-                  added: pack.isEmoteAdded(emotes[index]),
-                  onTap: () => pack.toggleSelection(emotes[index]),
-                ),
+                (BuildContext context, int index) =>
+                    PackEmoteTile(emote: emotes[index]),
                 childCount: emotes.length,
               ),
             ),
