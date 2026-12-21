@@ -9,10 +9,13 @@ import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/screens/home_screen.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
 import 'package:bttvstickers/screens/tutorial_screen.dart';
+import 'package:bttvstickers/services/error_reporter.dart';
+import 'package:bttvstickers/services/fetch_emotes.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/floating_bar.dart';
+import 'package:bttvstickers/widgets/network_card.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,6 +23,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'fakes/memory_error_reporter.dart';
 import 'fakes/memory_pack_repository.dart';
 import 'fakes/memory_settings_repository.dart';
 
@@ -52,10 +56,16 @@ void _setScreenSize(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
-Future<void> _pumpApp(WidgetTester tester) async {
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  ErrorReporter? errorReporter,
+}) async {
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<ErrorReporter>.value(
+          value: errorReporter ?? MemoryErrorReporter(),
+        ),
         ChangeNotifierProvider(
           create: (context) => Settings(MemorySettingsRepository()),
         ),
@@ -275,6 +285,80 @@ void main() {
       },
     );
   }
+
+  for (final size in [
+    const Size(360, 640),
+    const Size(412, 800),
+    const Size(800, 360),
+  ]) {
+    testWidgets('A failed feed can be refreshed at $size', (
+      WidgetTester tester,
+    ) async {
+      _setScreenSize(tester, size);
+      final reporter = MemoryErrorReporter();
+      final responses = [
+        http.Response("secret body", 500),
+        http.Response(_feed, 200),
+      ];
+      final refreshed = Completer<void>();
+      await http.runWithClient(
+        () async {
+          await _pumpApp(tester, errorReporter: reporter);
+          expect(find.byType(ErrorCard), findsOneWidget);
+          expect(find.textContaining("secret"), findsNothing);
+          expect(tester.takeException(), isNull);
+          final report = reporter.reports.single;
+          expect(report.error, isA<FetchEmotesException>());
+          expect(report.fatal, isFalse);
+
+          await tester.ensureVisible(find.text("Refresh"));
+          await tester.pump();
+          await _tap(tester, find.text("Refresh"));
+          expect(find.byType(ErrorCard), findsNothing);
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+          refreshed.complete();
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(EmoteTile), findsWidgets);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          expect(reporter.reports, hasLength(1));
+        },
+        () => MockClient((request) async {
+          final response = responses.removeAt(0);
+          if (responses.isEmpty) await refreshed.future;
+          return response;
+        }),
+      );
+    });
+  }
+
+  testWidgets('Being offline is not reported', (WidgetTester tester) async {
+    final reporter = MemoryErrorReporter();
+    await http.runWithClient(() async {
+      await _pumpApp(tester, errorReporter: reporter);
+      expect(find.byType(NetworkCard), findsOneWidget);
+      expect(reporter.reports, isEmpty);
+    }, () => MockClient((_) async => throw const SocketException("offline")));
+  });
+
+  testWidgets('Clearing a failed search removes its error', (
+    WidgetTester tester,
+  ) async {
+    await _withPendingRequest("/search", (response) async {
+      await _pumpApp(tester);
+      await _tap(tester, find.byTooltip("Search"));
+      await tester.enterText(find.byType(TextField), "emote");
+      await tester.pump(const Duration(seconds: 1));
+      response.complete(http.Response("", 500));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ErrorCard), findsOneWidget);
+
+      await _tap(tester, find.byTooltip("Clear"));
+      expect(find.byType(ErrorCard), findsNothing);
+    });
+  });
 
   testWidgets('Switching feeds ignores the pending response of the old one', (
     WidgetTester tester,

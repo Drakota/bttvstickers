@@ -75,9 +75,6 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/InterVariable.ttf
-    - family: CascadiaMono
-      fonts:
-        - asset: assets/fonts/CascadiaMono.ttf
 
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages

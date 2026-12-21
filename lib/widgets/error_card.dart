@@ -1,12 +1,13 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/widgets/card.dart' as own;
+import 'package:bttvstickers/widgets/refresh_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ErrorCard extends StatelessWidget {
-  final String error;
+  final void Function() onRefreshPressed;
 
-  const ErrorCard({super.key, this.error = ""});
+  const ErrorCard({super.key, required this.onRefreshPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -23,22 +24,17 @@ class ErrorCard extends StatelessWidget {
             width: kErrorCardImageWidth,
           ),
           Text(
-            "An error has occured!",
+            "Something went wrong",
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
           Text(
-            "Send this to the developer",
+            "The emotes couldn't be loaded. Wait a bit, then refresh the list.",
             style: Theme.of(context).textTheme.titleSmall,
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: kErrorCardTextSpacing),
-          Text(
-            error,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.secondary,
-              fontFamily: 'CascadiaMono',
-            ),
-          ),
+          RefreshButton(onPressed: onRefreshPressed),
         ],
       ),
     );
