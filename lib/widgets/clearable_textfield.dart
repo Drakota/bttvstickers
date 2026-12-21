@@ -37,7 +37,7 @@ class _ClearableTextFieldState extends State<ClearableTextField> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _textEditingController.removeListener(_onTextChangedListener);
+    _textEditingController.dispose();
     super.dispose();
   }
 
