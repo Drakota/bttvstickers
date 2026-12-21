@@ -14,6 +14,11 @@ import org.json.JSONObject
 class PackAdapter(var context: Context, var emotes: JSONArray, var commitContent: (emote: JSONObject) -> Unit) : BaseAdapter() {
     private val inflator: LayoutInflater = LayoutInflater.from(context)
 
+    fun updateEmotes(emotes: JSONArray) {
+        this.emotes = emotes
+        notifyDataSetChanged()
+    }
+
     override fun getCount(): Int {
         return emotes.length()
     }
