@@ -11,10 +11,7 @@ class ErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return own.Card(
-      border: Border.all(
-        width: kDefaultCardBorderSize,
-        color: Colors.red,
-      ),
+      border: Border.all(width: kDefaultCardBorderSize, color: Colors.red),
       child: Column(
         children: [
           SvgPicture.asset(
@@ -41,7 +38,7 @@ class ErrorCard extends StatelessWidget {
               color: Theme.of(context).colorScheme.secondary,
               fontFamily: 'CascadiaMono',
             ),
-          )
+          ),
         ],
       ),
     );

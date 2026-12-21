@@ -76,8 +76,6 @@ class Pack extends ChangeNotifier implements JsonSerializable {
 
   @override
   toJson() {
-    return {
-      'emotes': _added.map((e) => e.toJson()).toList(),
-    };
+    return {'emotes': _added.map((e) => e.toJson()).toList()};
   }
 }

@@ -61,17 +61,12 @@ class ClearPackTile extends StatelessWidget {
           padding: const EdgeInsets.all(kSettingsSpacing),
           child: Row(
             children: [
-              Icon(
-                Icons.delete_outline,
-                size: kDefaultIconSize,
-                color: error,
-              ),
+              Icon(Icons.delete_outline, size: kDefaultIconSize, color: error),
               const SizedBox(width: kClearPackTileIconSpacing),
               Text(
                 "Clear pack",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: error,
-                    ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: error),
               ),
             ],
           ),

@@ -15,8 +15,8 @@ class EmoteTile extends StatefulWidget {
     this.selected = false,
     this.added = false,
     onTap,
-  })  : onTap = onTap ?? (() => {}),
-        super(key: key);
+  }) : onTap = onTap ?? (() => {}),
+       super(key: key);
 
   @override
   State<EmoteTile> createState() => _EmoteTileState();
@@ -86,9 +86,7 @@ class _EmoteTileState extends State<EmoteTile> {
                           child: Text(
                             widget.emote.code,
                             maxLines: 1,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: selected
                                       ? colorScheme.onSurface

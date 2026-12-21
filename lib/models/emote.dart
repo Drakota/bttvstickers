@@ -32,7 +32,7 @@ class Emote implements JsonSerializable {
       'id': id,
       'code': code,
       'imageType': imageType,
-      'imageUrl': imageUrl
+      'imageUrl': imageUrl,
     };
   }
 }

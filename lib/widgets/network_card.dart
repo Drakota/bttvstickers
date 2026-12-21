@@ -6,16 +6,13 @@ class NetworkCard extends StatelessWidget {
   final void Function() onRefreshPressed;
 
   NetworkCard({Key? key, onRefreshPressed})
-      : onRefreshPressed = onRefreshPressed ?? (() => {}),
-        super(key: key);
+    : onRefreshPressed = onRefreshPressed ?? (() => {}),
+      super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return own.Card(
-      border: Border.all(
-        width: kDefaultCardBorderSize,
-        color: Colors.yellow,
-      ),
+      border: Border.all(width: kDefaultCardBorderSize, color: Colors.yellow),
       child: Column(
         children: [
           const Icon(Icons.wifi_off_rounded, size: kNetworkCardImageWidth),
@@ -33,9 +30,8 @@ class NetworkCard extends StatelessWidget {
           ElevatedButton(
             child: Text(
               "Refresh",
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: Theme.of(context).colorScheme.onSecondary),
             ),
             onPressed: onRefreshPressed,
           ),

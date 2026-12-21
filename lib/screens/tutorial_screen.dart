@@ -42,9 +42,7 @@ class TutorialScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              Container(
-                height: kErrorCardTextSpacing,
-              ),
+              Container(height: kErrorCardTextSpacing),
               own.Card(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,32 +51,20 @@ class TutorialScreen extends StatelessWidget {
                       "Step 1: Enable the keyboard",
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/activate1.png"),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/activate2.png"),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/activate3.png"),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/activate4.png"),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/activate5.png"),
                   ],
                 ),
               ),
-              Container(
-                height: kErrorCardTextSpacing,
-              ),
+              Container(height: kErrorCardTextSpacing),
               own.Card(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,17 +73,11 @@ class TutorialScreen extends StatelessWidget {
                       "Step 2: Use the keyboard switch icon to use BTTV Stickers",
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/usage1.png"),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/usage2.png"),
-                    Container(
-                      height: kErrorCardTextSpacing,
-                    ),
+                    Container(height: kErrorCardTextSpacing),
                     Image.asset("assets/images/usage3.png"),
                   ],
                 ),

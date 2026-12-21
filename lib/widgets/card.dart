@@ -15,8 +15,8 @@ class Card extends StatelessWidget {
     this.border,
     this.addPadding = true,
     onTap,
-  })  : onTap = onTap ?? (() => {}),
-        super(key: key);
+  }) : onTap = onTap ?? (() => {}),
+       super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +24,9 @@ class Card extends StatelessWidget {
       type: MaterialType.transparency,
       child: Ink(
         decoration: BoxDecoration(
-          borderRadius:
-              const BorderRadius.all(Radius.circular(kDefaultBorderRadius)),
+          borderRadius: const BorderRadius.all(
+            Radius.circular(kDefaultBorderRadius),
+          ),
           border: border,
           color: color ?? Theme.of(context).colorScheme.surfaceContainer,
         ),

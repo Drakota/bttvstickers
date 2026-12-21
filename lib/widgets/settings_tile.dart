@@ -93,7 +93,8 @@ class SettingsRow extends StatelessWidget {
               color: colorScheme.onSurface,
             ),
             const SizedBox(
-              width: kSettingsRowTextInset -
+              width:
+                  kSettingsRowTextInset -
                   kSettingsSpacing -
                   kSettingsRowIconSize,
             ),
@@ -106,10 +107,7 @@ class SettingsRow extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: colorScheme.outline,
-            ),
+            Icon(Icons.chevron_right_rounded, color: colorScheme.outline),
           ],
         ),
       ),

@@ -10,11 +10,7 @@ class Route {
   // animates its own parts in
   bool overlay;
 
-  Route({
-    required this.builder,
-    this.transitionSettings,
-    this.overlay = false,
-  });
+  Route({required this.builder, this.transitionSettings, this.overlay = false});
 }
 
 class TransitionSettings {
@@ -24,14 +20,10 @@ class TransitionSettings {
 }
 
 final Map<String, Route> routes = {
-  HomeScreen.routeName: Route(
-    builder: (context) => const HomeScreen(),
-  ),
+  HomeScreen.routeName: Route(builder: (context) => const HomeScreen()),
   SettingsScreen.routeName: Route(
     builder: (context) => const SettingsScreen(),
     overlay: true,
   ),
-  TutorialScreen.routeName: Route(
-    builder: (context) => const TutorialScreen(),
-  ),
+  TutorialScreen.routeName: Route(builder: (context) => const TutorialScreen()),
 };

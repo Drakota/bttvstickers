@@ -15,8 +15,8 @@ class ClearableTextField extends StatefulWidget {
     this.autofocus = false,
     this.hintText = 'Enter text',
     onChanged,
-  })  : onChanged = onChanged ?? (() => {}),
-        super(key: key);
+  }) : onChanged = onChanged ?? (() => {}),
+       super(key: key);
 
   @override
   State<StatefulWidget> createState() {

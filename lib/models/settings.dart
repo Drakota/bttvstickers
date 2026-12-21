@@ -30,8 +30,6 @@ class Settings extends ChangeNotifier implements JsonSerializable {
 
   @override
   toJson() {
-    return {
-      'theme': _theme.toString(),
-    };
+    return {'theme': _theme.toString()};
   }
 }

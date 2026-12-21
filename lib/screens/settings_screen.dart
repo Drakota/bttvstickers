@@ -16,7 +16,8 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final animation = CurvedAnimation(
-      parent: ModalRoute.of(context)?.animation ??
+      parent:
+          ModalRoute.of(context)?.animation ??
           const AlwaysStoppedAnimation(1.0),
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
