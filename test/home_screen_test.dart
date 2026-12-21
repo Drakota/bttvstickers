@@ -8,6 +8,7 @@ import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
+import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/floating_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,22 @@ Future<void> _withFeed(
         return http.Response(_feed, 200);
       }),
     );
+
+// Like [_withFeed], but requests to [path] only finish when the test says so
+Future<void> _withPendingRequest(
+  String path,
+  Future<void> Function(Completer<http.Response> response) body,
+) {
+  final response = Completer<http.Response>();
+  return http.runWithClient(
+    () => body(response),
+    () => MockClient(
+      (request) async => request.url.path.endsWith(path)
+          ? await response.future
+          : http.Response("[]", 200),
+    ),
+  );
+}
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
@@ -224,6 +241,40 @@ void main() {
       Provider.of<Pack>(context, listen: false).clear();
       await tester.pump();
       expect(find.text("Seems empty here…"), findsOneWidget);
+    });
+  });
+
+  for (final status in [200, 500]) {
+    testWidgets('Clearing search ignores its pending response, status: $status',
+        (WidgetTester tester) async {
+      await _withPendingRequest("/search", (response) async {
+        await _pumpApp(tester);
+        await _tap(tester, find.byTooltip("Search"));
+        await tester.enterText(find.byType(TextField), "emote");
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        await _tap(tester, find.byTooltip("Clear"));
+        response.complete(http.Response(_feed, status));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(EmoteTile), findsNothing);
+        expect(find.byType(ErrorCard), findsNothing);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+      });
+    });
+  }
+
+  testWidgets('Switching feeds ignores the pending response of the old one',
+      (WidgetTester tester) async {
+    await _withPendingRequest("/top", (response) async {
+      await _pumpApp(tester);
+      await _tap(tester, find.text("Trending"));
+
+      response.complete(http.Response(_feed, 200));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(EmoteTile), findsNothing);
     });
   });
 

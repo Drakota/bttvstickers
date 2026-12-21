@@ -29,8 +29,11 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
   final ScrollController _scrollController = ScrollController();
   int _offset = 0;
   bool _loading = false;
+  // Changes with the category or the query, to spot outdated responses
+  int _generation = 0;
 
   Future<List<Emote>> getEmotes() async {
+    final generation = _generation;
     setState(() {
       _loading = true;
     });
@@ -52,6 +55,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
       // list of emotes to paginate
       before: before,
     );
+    if (generation != _generation) return _emotes;
 
     if (widget.category == Category.global && _emotes.isNotEmpty) {
       // The API for global always return the same data even if we have
@@ -100,16 +104,13 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
   @override
   void didUpdateWidget(NetworkEmoteList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.category != oldWidget.category) {
+    if (widget.category != oldWidget.category ||
+        widget.query != oldWidget.query) {
+      _generation++;
       _offset = 0;
       _emotes.clear();
-      _futureEmotes = getEmotes();
-    } else if (widget.query != oldWidget.query) {
-      _offset = 0;
-      _emotes.clear();
-      if (widget.query != "") {
-        _futureEmotes = getEmotes();
-      }
+      _loading = false;
+      _futureEmotes = widget.query != "" ? getEmotes() : null;
     }
   }
 
