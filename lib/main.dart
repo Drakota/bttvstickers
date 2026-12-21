@@ -1,13 +1,11 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/models/settings.dart';
-import 'package:bttvstickers/routes.dart';
 import 'package:bttvstickers/screens/home_screen.dart';
 import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:bttvstickers/services/settings_repository.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/themes/light_theme.dart';
-import 'package:bttvstickers/utils/create_route.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,14 +65,7 @@ class App extends StatelessWidget {
       themeMode: settings.theme,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
-      initialRoute: HomeScreen.routeName,
-      onGenerateRoute: (settings) {
-        var route = routes[settings.name];
-        if (route == null) {
-          throw Exception("Route is not defined in routes file...");
-        }
-        return createRoute(route);
-      },
+      home: const HomeScreen(),
       navigatorObservers: [
         // Firebase isn't initialized in widget tests
         if (Firebase.apps.isNotEmpty)

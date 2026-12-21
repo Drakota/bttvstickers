@@ -146,8 +146,8 @@ const kEmptyPackHintOpacity = 0.28;
 
 // EmoteList constants
 const kEmoteListSpacing = 8.0;
-const kEmoteListVerticalItemCount = 4;
-const kEmoteListHorizontalItemCount = 8;
+// Four columns on phones from 360 to 450 wide in portrait
+const kEmoteTileMaxWidth = 100.0;
 
 // EmoteTile constants
 const kEmoteTileFadeInTime = Duration(milliseconds: 350);

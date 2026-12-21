@@ -9,9 +9,20 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsScreen extends StatefulWidget {
-  static String routeName = "/settings";
+  static const routeName = "/settings";
 
   const SettingsScreen({super.key});
+
+  // Not opaque: the home screen stays visible while this page animates its
+  // own header and card in
+  static Route<void> route() => PageRouteBuilder(
+    settings: const RouteSettings(name: routeName),
+    opaque: false,
+    transitionDuration: kOverlayRouteTime,
+    reverseTransitionDuration: kOverlayRouteTime,
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        const SettingsScreen(),
+  );
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -69,7 +80,7 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Container(
       decoration: BoxDecoration(
@@ -106,10 +117,8 @@ class _SettingsCard extends StatelessWidget {
                       SettingsRow(
                         icon: Icons.help_outline,
                         title: "Tutorial",
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          TutorialScreen.routeName,
-                        ),
+                        onTap: () =>
+                            Navigator.push(context, TutorialScreen.route()),
                       ),
                       SettingsRow(
                         icon: Icons.star_outline_rounded,

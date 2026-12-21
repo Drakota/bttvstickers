@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
-import 'package:bttvstickers/widgets/pack_emote_tile.dart';
+import 'package:bttvstickers/widgets/emote_grid.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -37,33 +37,10 @@ class _AddedEmoteListState extends State<AddedEmoteList> {
     if (_addedEmotes.isEmpty) return const _EmptyPack();
     final emotes = _addedEmotes.values.toList();
 
-    return OrientationBuilder(
-      builder: (context, orientation) => CustomScrollView(
-        slivers: sheetSlivers(context, [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              kDefaultPadding,
-              0.0,
-              kDefaultPadding,
-              kFloatingBarClearance,
-            ),
-            sliver: SliverGrid(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: orientation == Orientation.portrait
-                    ? kEmoteListVerticalItemCount
-                    : kEmoteListHorizontalItemCount,
-                crossAxisSpacing: kEmoteListSpacing,
-                mainAxisSpacing: kEmoteListSpacing,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (BuildContext context, int index) =>
-                    PackEmoteTile(emote: emotes[index]),
-                childCount: emotes.length,
-              ),
-            ),
-          ),
-        ]),
-      ),
+    return CustomScrollView(
+      slivers: sheetSlivers(context, [
+        EmoteGrid(emotes: emotes, bottomPadding: kFloatingBarClearance),
+      ]),
     );
   }
 }
@@ -77,7 +54,7 @@ class _EmptyPack extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final imageWidth = min(
       kEmptyPackImageWidth,
-      MediaQuery.of(context).size.height * kEmptyPackImageHeightFactor,
+      MediaQuery.sizeOf(context).height * kEmptyPackImageHeightFactor,
     );
 
     return SheetCard(
@@ -86,7 +63,7 @@ class _EmptyPack extends StatelessWidget {
           kDefaultPadding * 3,
           0.0,
           kDefaultPadding * 3,
-          kFloatingBarInset + MediaQuery.of(context).padding.bottom,
+          kFloatingBarInset + MediaQuery.paddingOf(context).bottom,
         ),
         child: Center(
           child: Column(

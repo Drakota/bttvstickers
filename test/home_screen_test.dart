@@ -6,6 +6,9 @@ import 'package:bttvstickers/main.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/models/settings.dart';
+import 'package:bttvstickers/screens/home_screen.dart';
+import 'package:bttvstickers/screens/settings_screen.dart';
+import 'package:bttvstickers/screens/tutorial_screen.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
@@ -386,6 +389,37 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text("Seems empty here…"), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('Screens are named for analytics and Back returns from them', (
+    WidgetTester tester,
+  ) async {
+    String? routeName(Type screen) =>
+        ModalRoute.of(tester.element(find.byType(screen)))?.settings.name;
+
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      expect(routeName(HomeScreen), "/");
+
+      await _tap(tester, find.byTooltip("Settings"));
+      expect(routeName(SettingsScreen), "/settings");
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      await _tap(tester, find.text("Tutorial"));
+      expect(routeName(TutorialScreen), "/tutorial");
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(TutorialScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(SettingsScreen), findsNothing);
+      expect(find.byType(FloatingBar), findsOneWidget);
     });
   });
 }

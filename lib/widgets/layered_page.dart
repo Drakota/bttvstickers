@@ -21,19 +21,27 @@ class LayeredPage extends StatefulWidget {
 
 class _LayeredPageState extends State<LayeredPage> {
   // How far the card has scrolled up over the header
-  double _offset = 0.0;
+  final _offset = ValueNotifier(0.0);
 
   bool _onScroll(ScrollUpdateNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
-      final offset = notification.metrics.pixels.clamp(0.0, kLayerHeaderHeight);
-      if (offset != _offset) setState(() => _offset = offset);
+      _offset.value = notification.metrics.pixels.clamp(
+        0.0,
+        kLayerHeaderHeight,
+      );
     }
     return false;
   }
 
   @override
+  void dispose() {
+    _offset.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.of(context).padding.top;
+    final topInset = MediaQuery.paddingOf(context).top;
     final headerColor = headerColorOf(context);
 
     final overlayStyle = Theme.of(context).brightness == Brightness.dark
@@ -73,11 +81,15 @@ class _LayeredPageState extends State<LayeredPage> {
             ),
             // Settings sits above the list so it can be tapped, clipped to
             // the part of the header the card hasn't covered yet
-            Positioned(
-              top: topInset,
-              right: kLayerButtonInset,
-              width: kLayerHeaderHeight,
-              height: kLayerHeaderHeight - _offset,
+            ValueListenableBuilder(
+              valueListenable: _offset,
+              builder: (context, offset, child) => Positioned(
+                top: topInset,
+                right: kLayerButtonInset,
+                width: kLayerHeaderHeight,
+                height: kLayerHeaderHeight - offset,
+                child: child!,
+              ),
               child: ClipRect(
                 child: OverflowBox(
                   alignment: Alignment.topCenter,
@@ -114,7 +126,7 @@ const _sheetRadius = BorderRadius.vertical(top: Radius.circular(kLayerRadius));
 // The gap at the top lets the header behind the list show through
 List<Widget> sheetSlivers(BuildContext context, List<Widget> content) {
   final colorScheme = Theme.of(context).colorScheme;
-  final topInset = MediaQuery.of(context).padding.top;
+  final topInset = MediaQuery.paddingOf(context).top;
 
   return [
     SliverToBoxAdapter(child: SizedBox(height: topInset + kLayerHeaderHeight)),
@@ -148,7 +160,7 @@ class SheetCard extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: SizedBox(
-            height: MediaQuery.of(context).padding.top + kLayerHeaderHeight,
+            height: MediaQuery.paddingOf(context).top + kLayerHeaderHeight,
           ),
         ),
         SliverFillRemaining(
