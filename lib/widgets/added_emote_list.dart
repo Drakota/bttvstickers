@@ -10,10 +10,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 class AddedEmoteList extends StatefulWidget {
-  const AddedEmoteList({Key? key}) : super(key: key);
+  const AddedEmoteList({super.key});
 
   @override
-  _AddedEmoteListState createState() => _AddedEmoteListState();
+  State<AddedEmoteList> createState() => _AddedEmoteListState();
 }
 
 class _AddedEmoteListState extends State<AddedEmoteList> {
@@ -66,7 +66,7 @@ class _AddedEmoteListState extends State<AddedEmoteList> {
                 childCount: emotes.length,
               ),
             ),
-          )
+          ),
         ]),
       ),
     );
@@ -102,8 +102,9 @@ class _EmptyPack extends StatelessWidget {
                 width: imageWidth,
                 height: imageWidth,
                 colorFilter: ColorFilter.mode(
-                  colorScheme.onSurface
-                      .withValues(alpha: kEmptyPackImageOpacity),
+                  colorScheme.onSurface.withValues(
+                    alpha: kEmptyPackImageOpacity,
+                  ),
                   BlendMode.srcIn,
                 ),
               ),
@@ -113,8 +114,9 @@ class _EmptyPack extends StatelessWidget {
                 style: TextStyle(
                   fontSize: kEmptyPackTitleSize,
                   fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface
-                      .withValues(alpha: kEmptyPackTitleOpacity),
+                  color: colorScheme.onSurface.withValues(
+                    alpha: kEmptyPackTitleOpacity,
+                  ),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -123,8 +125,9 @@ class _EmptyPack extends StatelessWidget {
                 "Tap emotes in Top, Trending, New or Global, then save them "
                 "to your pack.",
                 style: textTheme.titleSmall?.copyWith(
-                  color: colorScheme.onSurface
-                      .withValues(alpha: kEmptyPackHintOpacity),
+                  color: colorScheme.onSurface.withValues(
+                    alpha: kEmptyPackHintOpacity,
+                  ),
                 ),
                 textAlign: TextAlign.center,
               ),

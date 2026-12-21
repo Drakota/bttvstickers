@@ -11,10 +11,10 @@ import 'package:material_ui/material_ui.dart';
 class HomeScreen extends StatefulWidget {
   static String routeName = "/";
 
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
@@ -77,7 +77,8 @@ class _HomeScreenState extends State<HomeScreen> {
               left: 0,
               right: 0,
               bottom: 0,
-              height: kFloatingBarScrimHeight +
+              height:
+                  kFloatingBarScrimHeight +
                   MediaQuery.of(context).padding.bottom,
               child: IgnorePointer(
                 child: DecoratedBox(

@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class VersionFooter extends StatefulWidget {
-  const VersionFooter({Key? key}) : super(key: key);
+  const VersionFooter({super.key});
 
   @override
-  _VersionFooterState createState() => _VersionFooterState();
+  State<VersionFooter> createState() => _VersionFooterState();
 }
 
 class _VersionFooterState extends State<VersionFooter> {

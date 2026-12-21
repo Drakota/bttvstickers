@@ -123,8 +123,10 @@ const kCategoryLabels = {
 const kPackButtonFadeOutTime = Duration(milliseconds: 250);
 const kPackButtonFontSize = 15.0;
 const kPackButtonSpacing = 8.0;
-const kPackButtonPadding =
-    EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0);
+const kPackButtonPadding = EdgeInsets.symmetric(
+  horizontal: 20.0,
+  vertical: 12.0,
+);
 
 // ErrorCard constants
 const kErrorCardImageWidth = 200.0;

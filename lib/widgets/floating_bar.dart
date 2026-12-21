@@ -13,13 +13,13 @@ class FloatingBar extends StatelessWidget {
   final void Function(String query) onQueryChanged;
 
   const FloatingBar({
-    Key? key,
+    super.key,
     required this.category,
     required this.searching,
     required this.onCategoryChanged,
     required this.onSearchToggled,
     required this.onQueryChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -61,8 +61,9 @@ class FloatingBar extends StatelessWidget {
                 data: const IconThemeData(size: kDefaultIconSize),
                 child: AnimatedSwitcher(
                   duration: kFloatingBarSwitchTime,
-                  child:
-                      searching ? _buildSearch(context) : _buildFeeds(context),
+                  child: searching
+                      ? _buildSearch(context)
+                      : _buildFeeds(context),
                 ),
               ),
             ),
@@ -105,8 +106,9 @@ class FloatingBar extends StatelessWidget {
                 children: [
                   for (final feed in kFeedCategories)
                     Padding(
-                      padding:
-                          const EdgeInsets.only(right: kFloatingBarChipSpacing),
+                      padding: const EdgeInsets.only(
+                        right: kFloatingBarChipSpacing,
+                      ),
                       child: ChoiceChip(
                         label: Text(kCategoryLabels[feed]!),
                         selected: category == feed,
@@ -142,9 +144,8 @@ class FloatingBar extends StatelessWidget {
           isSelected: packSelected,
           icon: const Icon(Icons.layers_outlined),
           selectedIcon: Icon(Icons.layers, color: colorScheme.secondary),
-          onPressed: () => onCategoryChanged(
-            packSelected ? Category.top : Category.added,
-          ),
+          onPressed: () =>
+              onCategoryChanged(packSelected ? Category.top : Category.added),
         ),
         const SizedBox(width: kFloatingBarContentInset),
       ],

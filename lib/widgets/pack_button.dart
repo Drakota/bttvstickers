@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class PackButton extends StatelessWidget {
-  const PackButton({Key? key}) : super(key: key);
+  const PackButton({super.key});
 
   @override
   Widget build(BuildContext context) {

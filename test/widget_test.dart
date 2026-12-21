@@ -13,9 +13,7 @@ void main() {
           ChangeNotifierProvider(create: (context) => Settings()),
           ChangeNotifierProvider(create: (context) => Pack()),
         ],
-        child: Builder(
-          builder: (_) => const App(),
-        ),
+        child: Builder(builder: (_) => const App()),
       ),
     );
   });

@@ -16,11 +16,10 @@ class NetworkEmoteList extends StatefulWidget {
   final Category category;
   final String? query;
 
-  const NetworkEmoteList({Key? key, required this.category, this.query})
-      : super(key: key);
+  const NetworkEmoteList({super.key, required this.category, this.query});
 
   @override
-  _NetworkEmoteListState createState() => _NetworkEmoteListState();
+  State<NetworkEmoteList> createState() => _NetworkEmoteListState();
 }
 
 class _NetworkEmoteListState extends State<NetworkEmoteList> {
@@ -39,8 +38,8 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
     });
     var before = _emotes.isNotEmpty
         ? (widget.category == Category.shared)
-            ? _emotes.last.id
-            : _emotes.last.paginationId
+              ? _emotes.last.id
+              : _emotes.last.paginationId
         : null;
     var query = (widget.query != null && widget.query!.length >= 3)
         ? widget.query
@@ -122,9 +121,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
       future: _futureEmotes,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          Widget card = ErrorCard(
-            error: snapshot.error.toString(),
-          );
+          Widget card = ErrorCard(error: snapshot.error.toString());
           // Device not connected to the internet
           if (snapshot.error is SocketException) {
             card = NetworkCard(
@@ -178,9 +175,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
                 const SliverPadding(
                   padding: EdgeInsets.all(kDefaultPadding),
                   sliver: SliverToBoxAdapter(
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   ),
                 ),
               // Lets the last row scroll above the floating bar

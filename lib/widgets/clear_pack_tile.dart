@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ClearPackTile extends StatelessWidget {
-  const ClearPackTile({Key? key}) : super(key: key);
+  const ClearPackTile({super.key});
 
   Future<void> _confirmClear(BuildContext context, Pack pack) async {
     final confirmed = await showDialog<bool>(
@@ -61,17 +61,12 @@ class ClearPackTile extends StatelessWidget {
           padding: const EdgeInsets.all(kSettingsSpacing),
           child: Row(
             children: [
-              Icon(
-                Icons.delete_outline,
-                size: kDefaultIconSize,
-                color: error,
-              ),
+              Icon(Icons.delete_outline, size: kDefaultIconSize, color: error),
               const SizedBox(width: kClearPackTileIconSpacing),
               Text(
                 "Clear pack",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: error,
-                    ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: error),
               ),
             ],
           ),

@@ -18,21 +18,21 @@ class Emote implements JsonSerializable {
 
   factory Emote.fromJson(Map<String, dynamic> json) {
     return Emote(
-      id: json['id'],
-      paginationId: json['paginationId'],
-      code: json['code'],
-      imageType: json['imageType'],
+      id: json['id'] as String,
+      paginationId: json['paginationId'] as String?,
+      code: json['code'] as String,
+      imageType: json['imageType'] as String,
       imageUrl: "$kEmoteCdnUrl/${json['id']}/3x.${json['imageType']}",
     );
   }
 
   @override
-  toJson() {
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
       'code': code,
       'imageType': imageType,
-      'imageUrl': imageUrl
+      'imageUrl': imageUrl,
     };
   }
 }

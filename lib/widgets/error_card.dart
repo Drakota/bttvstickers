@@ -6,15 +6,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 class ErrorCard extends StatelessWidget {
   final String error;
 
-  const ErrorCard({Key? key, this.error = ""}) : super(key: key);
+  const ErrorCard({super.key, this.error = ""});
 
   @override
   Widget build(BuildContext context) {
     return own.Card(
-      border: Border.all(
-        width: kDefaultCardBorderSize,
-        color: Colors.red,
-      ),
+      border: Border.all(width: kDefaultCardBorderSize, color: Colors.red),
       child: Column(
         children: [
           SvgPicture.asset(
@@ -41,7 +38,7 @@ class ErrorCard extends StatelessWidget {
               color: Theme.of(context).colorScheme.secondary,
               fontFamily: 'CascadiaMono',
             ),
-          )
+          ),
         ],
       ),
     );

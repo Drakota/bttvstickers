@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class SettingsSubheader extends StatelessWidget {
   final String text;
 
-  const SettingsSubheader(this.text, {Key? key}) : super(key: key);
+  const SettingsSubheader(this.text, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class SettingsSubheader extends StatelessWidget {
 class SettingsGroup extends StatelessWidget {
   final List<Widget> children;
 
-  const SettingsGroup({Key? key, required this.children}) : super(key: key);
+  const SettingsGroup({super.key, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -68,11 +68,11 @@ class SettingsRow extends StatelessWidget {
   final void Function()? onTap;
 
   const SettingsRow({
-    Key? key,
+    super.key,
     required this.icon,
     required this.title,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +93,8 @@ class SettingsRow extends StatelessWidget {
               color: colorScheme.onSurface,
             ),
             const SizedBox(
-              width: kSettingsRowTextInset -
+              width:
+                  kSettingsRowTextInset -
                   kSettingsSpacing -
                   kSettingsRowIconSize,
             ),
@@ -106,10 +107,7 @@ class SettingsRow extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: colorScheme.outline,
-            ),
+            Icon(Icons.chevron_right_rounded, color: colorScheme.outline),
           ],
         ),
       ),

@@ -63,14 +63,13 @@ Future<void> _pumpApp(WidgetTester tester) async {
 Future<void> _withFeed(
   Future<void> Function() body, {
   void Function(http.Request request)? onRequest,
-}) =>
-    http.runWithClient(
-      body,
-      () => MockClient((request) async {
-        onRequest?.call(request);
-        return http.Response(_feed, 200);
-      }),
-    );
+}) => http.runWithClient(
+  body,
+  () => MockClient((request) async {
+    onRequest?.call(request);
+    return http.Response(_feed, 200);
+  }),
+);
 
 // Like [_withFeed], but requests to [path] only finish when the test says so
 Future<void> _withPendingRequest(
@@ -123,15 +122,16 @@ void main() {
     HttpOverrides.global = _PendingHttpOverrides();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) => Completer<String>().future,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) => Completer<String>().future,
+        );
   });
 
   for (final width in [320.0, 360.0, 390.0, 412.0, 430.0]) {
     for (final selected in [false, true]) {
-      testWidgets('Emote tile fits at $width, selected: $selected',
-          (WidgetTester tester) async {
+      testWidgets('Emote tile fits at $width, selected: $selected', (
+        WidgetTester tester,
+      ) async {
         _setScreenSize(tester, Size(width, 800));
         await tester.pumpWidget(
           MaterialApp(
@@ -148,6 +148,7 @@ void main() {
                     imageUrl: "https://example.com/1.png",
                   ),
                   selected: selected,
+                  onTap: () {},
                 ),
               ),
             ),
@@ -175,8 +176,9 @@ void main() {
     });
   });
 
-  testWidgets('Closing search keeps the feed and its position',
-      (WidgetTester tester) async {
+  testWidgets('Closing search keeps the feed and its position', (
+    WidgetTester tester,
+  ) async {
     _setScreenSize(tester, const Size(412, 800));
     final requests = <http.Request>[];
     await _withFeed(() async {
@@ -197,8 +199,9 @@ void main() {
     }, onRequest: requests.add);
   });
 
-  testWidgets('Emotes picked in search show up in the pack behind it',
-      (WidgetTester tester) async {
+  testWidgets('Emotes picked in search show up in the pack behind it', (
+    WidgetTester tester,
+  ) async {
     _setScreenSize(tester, const Size(412, 800));
     await _withFeed(() async {
       await _pumpApp(tester);
@@ -215,8 +218,9 @@ void main() {
     });
   });
 
-  testWidgets('Pack screen matches the pack once it is saved or cleared',
-      (WidgetTester tester) async {
+  testWidgets('Pack screen matches the pack once it is saved or cleared', (
+    WidgetTester tester,
+  ) async {
     _setScreenSize(tester, const Size(412, 800));
     await _withFeed(() async {
       await _pumpApp(tester);
@@ -245,28 +249,31 @@ void main() {
   });
 
   for (final status in [200, 500]) {
-    testWidgets('Clearing search ignores its pending response, status: $status',
-        (WidgetTester tester) async {
-      await _withPendingRequest("/search", (response) async {
-        await _pumpApp(tester);
-        await _tap(tester, find.byTooltip("Search"));
-        await tester.enterText(find.byType(TextField), "emote");
-        await tester.pump(const Duration(seconds: 1));
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    testWidgets(
+      'Clearing search ignores its pending response, status: $status',
+      (WidgetTester tester) async {
+        await _withPendingRequest("/search", (response) async {
+          await _pumpApp(tester);
+          await _tap(tester, find.byTooltip("Search"));
+          await tester.enterText(find.byType(TextField), "emote");
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-        await _tap(tester, find.byTooltip("Clear"));
-        response.complete(http.Response(_feed, status));
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
-        expect(find.byType(EmoteTile), findsNothing);
-        expect(find.byType(ErrorCard), findsNothing);
-        expect(find.byType(CircularProgressIndicator), findsNothing);
-      });
-    });
+          await _tap(tester, find.byTooltip("Clear"));
+          response.complete(http.Response(_feed, status));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(EmoteTile), findsNothing);
+          expect(find.byType(ErrorCard), findsNothing);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+        });
+      },
+    );
   }
 
-  testWidgets('Switching feeds ignores the pending response of the old one',
-      (WidgetTester tester) async {
+  testWidgets('Switching feeds ignores the pending response of the old one', (
+    WidgetTester tester,
+  ) async {
     await _withPendingRequest("/top", (response) async {
       await _pumpApp(tester);
       await _tap(tester, find.text("Trending"));
@@ -278,8 +285,9 @@ void main() {
     });
   });
 
-  testWidgets('Settings button follows the scroll position',
-      (WidgetTester tester) async {
+  testWidgets('Settings button follows the scroll position', (
+    WidgetTester tester,
+  ) async {
     _setScreenSize(tester, const Size(412, 800));
     await _withFeed(() async {
       await _pumpApp(tester);

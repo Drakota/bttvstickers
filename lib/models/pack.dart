@@ -24,7 +24,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   bool get canClear =>
       _hasSavedEmotes || _added.isNotEmpty || _selected.isNotEmpty;
 
-  toggleSelection(Emote emote) {
+  void toggleSelection(Emote emote) {
     _isEditing = true;
     if (isEmoteAdded(emote)) {
       _added.removeWhere((e) => e.id == emote.id);
@@ -38,7 +38,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     notifyListeners();
   }
 
-  seal() {
+  void seal() {
     _isEditing = false;
     _added += _selected;
     _selected.clear();
@@ -47,7 +47,7 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     notifyListeners();
   }
 
-  clear() {
+  void clear() {
     _isEditing = false;
     _selected.clear();
     _added.clear();
@@ -56,28 +56,26 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     notifyListeners();
   }
 
-  isEmoteAdded(Emote emote) {
+  bool isEmoteAdded(Emote emote) {
     return _added.firstWhereOrNull((e) => e.id == emote.id) != null;
   }
 
-  isEmoteSelected(Emote emote) {
+  bool isEmoteSelected(Emote emote) {
     return _selected.firstWhereOrNull((e) => e.id == emote.id) != null;
   }
 
-  fromJson(Future<Map<String, dynamic>> futureJson) async {
+  Future<void> fromJson(Future<Map<String, dynamic>> futureJson) async {
     var json = await futureJson;
-    List<dynamic>? emotes = json['emotes'];
+    final emotes = json['emotes'] as List<dynamic>?;
     if (emotes != null) {
-      _added = emotes.map((item) => Emote.fromJson(item)).toList();
+      _added = emotes.cast<Map<String, dynamic>>().map(Emote.fromJson).toList();
       _hasSavedEmotes = _added.isNotEmpty;
     }
     notifyListeners();
   }
 
   @override
-  toJson() {
-    return {
-      'emotes': _added.map((e) => e.toJson()).toList(),
-    };
+  Map<String, dynamic> toJson() {
+    return {'emotes': _added.map((e) => e.toJson()).toList()};
   }
 }

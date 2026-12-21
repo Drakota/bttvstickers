@@ -10,10 +10,10 @@ class LayeredPage extends StatefulWidget {
   final void Function() onSettingsPressed;
 
   const LayeredPage({
-    Key? key,
+    super.key,
     required this.child,
     required this.onSettingsPressed,
-  }) : super(key: key);
+  });
 
   @override
   State<LayeredPage> createState() => _LayeredPageState();
@@ -25,10 +25,7 @@ class _LayeredPageState extends State<LayeredPage> {
 
   bool _onScroll(ScrollUpdateNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
-      final offset = notification.metrics.pixels.clamp(
-        0.0,
-        kLayerHeaderHeight,
-      );
+      final offset = notification.metrics.pixels.clamp(0.0, kLayerHeaderHeight);
       if (offset != _offset) setState(() => _offset = offset);
     }
     return false;
@@ -44,9 +41,7 @@ class _LayeredPageState extends State<LayeredPage> {
         : SystemUiOverlayStyle.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlayStyle.copyWith(
-        statusBarColor: headerColor,
-      ),
+      value: overlayStyle.copyWith(statusBarColor: headerColor),
       child: ColoredBox(
         color: headerColor,
         child: Stack(
@@ -114,9 +109,7 @@ class _LayeredPageState extends State<LayeredPage> {
   }
 }
 
-const _sheetRadius = BorderRadius.vertical(
-  top: Radius.circular(kLayerRadius),
-);
+const _sheetRadius = BorderRadius.vertical(top: Radius.circular(kLayerRadius));
 
 // The gap at the top lets the header behind the list show through
 List<Widget> sheetSlivers(BuildContext context, List<Widget> content) {
@@ -124,9 +117,7 @@ List<Widget> sheetSlivers(BuildContext context, List<Widget> content) {
   final topInset = MediaQuery.of(context).padding.top;
 
   return [
-    SliverToBoxAdapter(
-      child: SizedBox(height: topInset + kLayerHeaderHeight),
-    ),
+    SliverToBoxAdapter(child: SizedBox(height: topInset + kLayerHeaderHeight)),
     DecoratedSliver(
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -149,7 +140,7 @@ List<Widget> sheetSlivers(BuildContext context, List<Widget> content) {
 class SheetCard extends StatelessWidget {
   final Widget child;
 
-  const SheetCard({Key? key, required this.child}) : super(key: key);
+  const SheetCard({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {

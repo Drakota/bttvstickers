@@ -5,8 +5,11 @@ import 'package:bttvstickers/models/pack.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Map<String, dynamic> _emoteJson(String id) =>
-    {"id": id, "code": "emote$id", "imageType": "png"};
+Map<String, dynamic> _emoteJson(String id) => {
+  "id": id,
+  "code": "emote$id",
+  "imageType": "png",
+};
 
 void main() {
   setUpAll(() {
@@ -15,9 +18,9 @@ void main() {
     // nothing is written to disk
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) => Completer<String>().future,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) => Completer<String>().future,
+        );
   });
 
   test('An empty pack has nothing to clear', () {
