@@ -8,6 +8,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.KeyEvent
@@ -16,7 +17,9 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.core.content.FileProvider
+import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.bumptech.glide.Glide
@@ -35,7 +38,9 @@ class StickerInputMethod : InputMethodService() {
     private val PACK_PATH_PATTERN = "%s/app_flutter/pack.json"
     private val SETTINGS_PATH_PATTERN = "%s/app_flutter/settings.json"
     private val TAG = "StickerInputMethod"
+    private val GIF = "gif"
 
+    private class Sticker(val file: File, val mimeType: String, val status: String)
     private class PendingSend(val download: FutureTarget<File>, val task: Future<*>)
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -49,22 +54,22 @@ class StickerInputMethod : InputMethodService() {
 
     private var emoteList: View? = null
     private var emptyPack: View? = null
+    private var stickerStatus: TextView? = null
     private var packAdapter: PackAdapter? = null
     private var packReader: PackReader? = null
     private var viewIsDark: Boolean? = null
 
-    private fun commitImage(emote: JSONObject, file: File) {
+    private fun commitImage(emote: JSONObject, sticker: Sticker) {
         val inputConnection = currentInputConnection ?: return
         val editorInfo = currentInputEditorInfo ?: return
         val contentUri = FileProvider.getUriForFile(
             applicationContext,
             applicationContext.packageName + ".fileProvider",
-            file
+            sticker.file
         )
-        val mimeType = "image/" + emote.getString("imageType")
         val inputContentInfo = InputContentInfoCompat(
                 contentUri,
-                ClipDescription(emote.getString("code"), arrayOf(mimeType)),
+                ClipDescription(emote.getString("code"), arrayOf(sticker.mimeType)),
                 null
         )
         var flags = 0
@@ -77,7 +82,36 @@ class StickerInputMethod : InputMethodService() {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+        val accepted = InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+        stickerStatus?.text = "${sticker.status}\n${if (accepted) "accepted" else "refused"} by the app"
+    }
+
+    private fun prepareSticker(download: File, cache: StickerCache, imageType: String, asWhatsAppSticker: Boolean): Sticker {
+        var status = "Sent as ${imageType.uppercase()}"
+        if (asWhatsAppSticker) {
+            try {
+                val startedAt = SystemClock.elapsedRealtime()
+                val sticker = WhatsAppSticker(applicationContext).fromGif(download)
+                if (sticker != null) {
+                    val file = cache.newFile("webp")
+                    file.writeBytes(sticker.webp)
+                    val seconds = (SystemClock.elapsedRealtime() - startedAt) / 1000f
+                    status = "Sent as sticker: %d KB, %d/%d frames, q%d, %.1fs".format(
+                        sticker.webp.size / 1000, sticker.frames, sticker.gifFrames, sticker.quality, seconds
+                    )
+                    return Sticker(file, WhatsAppSticker.MIME_TYPE, status)
+                }
+                status += " (not animated)"
+            } catch (e: IOException) {
+                Log.w(TAG, "Couldn't make a WhatsApp sticker", e)
+                status += " (${e.message})"
+            }
+        } else if (imageType == GIF) {
+            status += " (no sticker support here)"
+        }
+        val file = cache.newFile(imageType)
+        download.copyTo(file, true)
+        return Sticker(file, "image/$imageType", status)
     }
 
     private fun commitContent(emote: JSONObject) {
@@ -87,6 +121,9 @@ class StickerInputMethod : InputMethodService() {
             return
         }
         val imageType = emote.getString("imageType")
+        val editorMimeTypes = currentInputEditorInfo?.let { EditorInfoCompat.getContentMimeTypes(it) }.orEmpty()
+        val asWhatsAppSticker = imageType == GIF && WhatsAppSticker.MIME_TYPE in editorMimeTypes
+        if (asWhatsAppSticker) stickerStatus?.text = "Making the sticker…"
         val sendSession = session
         val download = Glide
                 .with(applicationContext)
@@ -96,9 +133,7 @@ class StickerInputMethod : InputMethodService() {
 
         val task = worker.submit {
             val result = runCatching {
-                val cacheFile = StickerCache(cacheDir).newFile(imageType)
-                download.get().copyTo(cacheFile, true)
-                cacheFile
+                prepareSticker(download.get(), StickerCache(cacheDir), imageType, asWhatsAppSticker)
             }
             mainHandler.post {
                 pendingSends.removeAll { it.download === download }
@@ -201,6 +236,7 @@ class StickerInputMethod : InputMethodService() {
         list.adapter = adapter
         emoteList = list
         emptyPack = root.findViewById(R.id.EmptyPack)
+        stickerStatus = root.findViewById(R.id.StickerStatus)
         packAdapter = adapter
         viewIsDark = dark
         // A fresh reader, so the new view gets filled even if pack.json didn't change.

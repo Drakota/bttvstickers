@@ -53,10 +53,15 @@
                 android:contentDescription="@string/keyboard_switch"
                 android:src="@drawable/ic_baseline_keyboard_24" />
 
-            <Space
+            <TextView
+                android:id="@+id/StickerStatus"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:gravity="center"
+                android:maxLines="3"
+                android:textColor="@color/keyboard_icon"
+                android:textSize="11sp" />
 
             <ImageButton
                 android:id="@+id/EditPackBtn"
