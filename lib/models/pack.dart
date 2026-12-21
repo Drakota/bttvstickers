@@ -1,10 +1,11 @@
-import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
-import 'package:bttvstickers/models/json_serializable.dart';
-import 'package:bttvstickers/utils/file_helpers.dart';
+import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-class Pack extends ChangeNotifier implements JsonSerializable {
+class Pack extends ChangeNotifier {
+  Pack(this._repository);
+
+  final PackRepository _repository;
   // Keyed by id for quick lookups. Maps keep insertion order, which is the
   // order the pack is shown and saved in
   Map<String, Emote> _added = {};
@@ -12,11 +13,6 @@ class Pack extends ChangeNotifier implements JsonSerializable {
   bool _isEditing = false;
   // The saved pack keeps its emotes until the edited one is saved over it
   bool _hasSavedEmotes = false;
-  final String _fileName = kPackFileName;
-
-  Pack() {
-    fromJson(getJsonFromFile(_fileName));
-  }
 
   Iterable<Emote> get selected => _selected.values;
   Iterable<Emote> get added => _added.values;
@@ -39,41 +35,34 @@ class Pack extends ChangeNotifier implements JsonSerializable {
     notifyListeners();
   }
 
-  void seal() {
+  /// Reads the saved pack, once, before the pack is shown.
+  Future<void> load() async {
+    final saved = await _repository.load();
+    _added = {for (final emote in saved) emote.id: emote};
+    _hasSavedEmotes = _added.isNotEmpty;
+    notifyListeners();
+  }
+
+  /// Saves the selection after the saved pack. Done once the file is written.
+  Future<void> seal() {
     _isEditing = false;
     _added.addAll(_selected);
     _selected.clear();
     _hasSavedEmotes = _added.isNotEmpty;
-    saveModelToJsonFile(this, _fileName);
     notifyListeners();
+    return _repository.save(_added.values.toList());
   }
 
-  void clear() {
+  Future<void> clear() {
     _isEditing = false;
     _selected.clear();
     _added.clear();
     _hasSavedEmotes = false;
-    saveModelToJsonFile(this, _fileName);
     notifyListeners();
+    return _repository.save(const []);
   }
 
   bool isEmoteAdded(Emote emote) => _added.containsKey(emote.id);
 
   bool isEmoteSelected(Emote emote) => _selected.containsKey(emote.id);
-
-  Future<void> fromJson(Future<Map<String, dynamic>> futureJson) async {
-    var json = await futureJson;
-    final emotes = json['emotes'] as List<dynamic>?;
-    if (emotes != null) {
-      final saved = emotes.cast<Map<String, dynamic>>().map(Emote.fromJson);
-      _added = {for (final emote in saved) emote.id: emote};
-      _hasSavedEmotes = _added.isNotEmpty;
-    }
-    notifyListeners();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return {'emotes': _added.values.map((e) => e.toJson()).toList()};
-  }
 }
