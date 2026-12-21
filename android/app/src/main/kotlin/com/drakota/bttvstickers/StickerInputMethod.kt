@@ -17,6 +17,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
 import androidx.core.content.FileProvider
+import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.bumptech.glide.Glide
@@ -53,6 +54,23 @@ class StickerInputMethod : InputMethodService() {
     private var packReader: PackReader? = null
     private var viewIsDark: Boolean? = null
 
+    private fun mimeTypeOf(emote: JSONObject) = "image/" + emote.getString("imageType")
+
+    private fun sendEmote(emote: JSONObject) {
+        val editorInfo = currentInputEditorInfo ?: return
+        if (acceptsMimeType(EditorInfoCompat.getContentMimeTypes(editorInfo), mimeTypeOf(emote))) {
+            commitContent(emote)
+        } else {
+            commitName(emote)
+        }
+    }
+
+    private fun commitName(emote: JSONObject) {
+        val inputConnection = currentInputConnection ?: return
+        val textBefore = inputConnection.getTextBeforeCursor(1, 0)
+        inputConnection.commitText(emoteText(emote.getString("code"), textBefore), 1)
+    }
+
     private fun commitImage(emote: JSONObject, file: File) {
         val inputConnection = currentInputConnection ?: return
         val editorInfo = currentInputEditorInfo ?: return
@@ -61,10 +79,9 @@ class StickerInputMethod : InputMethodService() {
             applicationContext.packageName + ".fileProvider",
             file
         )
-        val mimeType = "image/" + emote.getString("imageType")
         val inputContentInfo = InputContentInfoCompat(
                 contentUri,
-                ClipDescription(emote.getString("code"), arrayOf(mimeType)),
+                ClipDescription(emote.getString("code"), arrayOf(mimeTypeOf(emote))),
                 null
         )
         var flags = 0
@@ -77,7 +94,9 @@ class StickerInputMethod : InputMethodService() {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+        val sent = InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+        // Some fields declare image types but still refuse the image.
+        if (!sent) commitName(emote)
     }
 
     private fun commitContent(emote: JSONObject) {
@@ -196,7 +215,7 @@ class StickerInputMethod : InputMethodService() {
         root.findViewById<ImageButton>(R.id.EditPackBtn).setOnClickListener { openApp() }
         root.findViewById<ImageButton>(R.id.BackspaceBtn).setOnClickListener { backspace() }
 
-        val adapter = PackAdapter(context, JSONArray(), this::commitContent)
+        val adapter = PackAdapter(context, JSONArray(), this::sendEmote)
         val list: EmoteGridView = root.findViewById(R.id.EmoteList)
         list.adapter = adapter
         emoteList = list
