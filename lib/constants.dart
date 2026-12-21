@@ -121,7 +121,16 @@ const kCategoryLabels = {
   Category.added: "Your pack",
 };
 
+// Save failure constants
+const kSaveFailureMargin = EdgeInsets.all(kDefaultPadding);
+
 // PackButton constants
+const kPackSaveFailureMargin = EdgeInsets.fromLTRB(
+  kDefaultPadding,
+  0.0,
+  kDefaultPadding,
+  kFloatingBarClearance,
+);
 const kPackButtonFadeOutTime = Duration(milliseconds: 250);
 const kPackButtonFontSize = 15.0;
 const kPackButtonSpacing = 8.0;

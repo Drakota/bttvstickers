@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,5 +86,71 @@ void main() {
     await pack.load();
     expect(notified, isTrue);
     expect(pack.added.map((e) => e.id), ["1"]);
+  });
+
+  test('A failed clear keeps the pack', () async {
+    final repository = MemoryPackRepository([_emote("1")])..failSaves = true;
+    final pack = await _loadPack(repository);
+    await expectLater(pack.clear(), throwsA(isA<FileSystemException>()));
+    expect(pack.added.map((e) => e.id), ["1"]);
+    expect(pack.canClear, isTrue);
+
+    repository.failSaves = false;
+    await pack.clear();
+    expect(pack.added, isEmpty);
+    expect(pack.canClear, isFalse);
+    expect(repository.saved, isEmpty);
+  });
+
+  test('A failed save keeps the selection to save again', () async {
+    final repository = MemoryPackRepository([_emote("1")])..failSaves = true;
+    final pack = await _loadPack(repository);
+    pack.toggleSelection(_emote("2"));
+    await expectLater(pack.seal(), throwsA(isA<FileSystemException>()));
+    expect(pack.added.map((e) => e.id), ["1"]);
+    expect(pack.selected.map((e) => e.id), ["2"]);
+    expect(pack.isEditing, isTrue);
+
+    repository.failSaves = false;
+    await pack.seal();
+    expect(pack.added.map((e) => e.id), ["1", "2"]);
+    expect(pack.selected, isEmpty);
+    expect(pack.isEditing, isFalse);
+    expect(repository.saved.map((e) => e.id), ["1", "2"]);
+  });
+
+  test('Emotes tapped during a save apply after it', () async {
+    final repository = MemoryPackRepository();
+    final pack = await _loadPack(repository);
+    pack.toggleSelection(_emote("1"));
+    pack.toggleSelection(_emote("2"));
+    final save = pack.seal();
+    pack.toggleSelection(_emote("3"));
+    pack.toggleSelection(_emote("1"));
+    await save;
+    await pumpEventQueue();
+    expect(repository.saved.map((e) => e.id), ["1", "2"]);
+    expect(pack.isEditing, isTrue);
+    expect(pack.selected.map((e) => e.id), ["3", "2"]);
+  });
+
+  test('Emotes tapped during a failed save are kept', () async {
+    final repository = MemoryPackRepository()..failSaves = true;
+    final pack = await _loadPack(repository);
+    pack.toggleSelection(_emote("1"));
+    final save = pack.seal();
+    pack.toggleSelection(_emote("2"));
+    await expectLater(save, throwsA(isA<FileSystemException>()));
+    await pumpEventQueue();
+    expect(pack.selected.map((e) => e.id), ["1", "2"]);
+  });
+
+  test('Retrying a save with nothing left selected keeps the pack', () async {
+    final repository = MemoryPackRepository([_emote("1"), _emote("2")]);
+    final pack = await _loadPack(repository);
+    pack.toggleSelection(_emote("1"));
+    pack.toggleSelection(_emote("2"));
+    await pack.seal();
+    expect(repository.saved, hasLength(2));
   });
 }

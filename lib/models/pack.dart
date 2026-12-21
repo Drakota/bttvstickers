@@ -13,6 +13,9 @@ class Pack extends ChangeNotifier {
   bool _isEditing = false;
   // The saved pack keeps its emotes until the edited one is saved over it
   bool _hasSavedEmotes = false;
+  // Changes made during a save wait for it, so they apply to how it ended
+  Future<void> _lastSave = Future.value();
+  int _pendingSaves = 0;
 
   Iterable<Emote> get selected => _selected.values;
   Iterable<Emote> get added => _added.values;
@@ -22,6 +25,14 @@ class Pack extends ChangeNotifier {
       _hasSavedEmotes || _added.isNotEmpty || _selected.isNotEmpty;
 
   void toggleSelection(Emote emote) {
+    if (_pendingSaves > 0) {
+      _lastSave.then((_) => _toggle(emote));
+    } else {
+      _toggle(emote);
+    }
+  }
+
+  void _toggle(Emote emote) {
     _isEditing = true;
     if (isEmoteAdded(emote)) {
       _added.remove(emote.id);
@@ -43,23 +54,31 @@ class Pack extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves the selection after the saved pack. Done once the file is written.
-  Future<void> seal() {
-    _isEditing = false;
-    _added.addAll(_selected);
-    _selected.clear();
-    _hasSavedEmotes = _added.isNotEmpty;
-    notifyListeners();
-    return _repository.save(_added.values.toList());
+  Future<void> seal() => _afterLastSave(() async {
+    final emotes = {..._added, ..._selected};
+    // Everything was unselected before retrying. Only clear empties the pack
+    if (emotes.isEmpty) return;
+    await _save(emotes);
+  });
+
+  Future<void> clear() => _afterLastSave(() => _save({}));
+
+  Future<void> _afterLastSave(Future<void> Function() save) {
+    _pendingSaves++;
+    final result = _lastSave.then((_) => save()).whenComplete(() {
+      _pendingSaves--;
+    });
+    _lastSave = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
   }
 
-  Future<void> clear() {
-    _isEditing = false;
+  Future<void> _save(Map<String, Emote> emotes) async {
+    await _repository.save(emotes.values);
+    _added = emotes;
     _selected.clear();
-    _added.clear();
-    _hasSavedEmotes = false;
+    _isEditing = false;
+    _hasSavedEmotes = emotes.isNotEmpty;
     notifyListeners();
-    return _repository.save(const []);
   }
 
   bool isEmoteAdded(Emote emote) => _added.containsKey(emote.id);

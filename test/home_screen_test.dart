@@ -56,10 +56,22 @@ void _setScreenSize(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
+// A tile that wasn't rebuilt keeps the same widget
+List<EmoteTile> _tiles(WidgetTester tester) =>
+    tester.widgetList<EmoteTile>(find.byType(EmoteTile)).toList();
+
+int _rebuiltTiles(WidgetTester tester, List<EmoteTile> before) => [
+  for (final (i, tile) in _tiles(tester).indexed)
+    if (!identical(tile, before[i])) tile,
+].length;
+
 Future<void> _pumpApp(
   WidgetTester tester, {
   ErrorReporter? errorReporter,
+  MemoryPackRepository? packRepository,
 }) async {
+  final pack = Pack(packRepository ?? MemoryPackRepository());
+  await pack.load();
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -69,9 +81,7 @@ Future<void> _pumpApp(
         ChangeNotifierProvider(
           create: (context) => Settings(MemorySettingsRepository()),
         ),
-        ChangeNotifierProvider(
-          create: (context) => Pack(MemoryPackRepository()),
-        ),
+        ChangeNotifierProvider.value(value: pack),
       ],
       child: const App(),
     ),
@@ -257,7 +267,7 @@ void main() {
       expect(find.text("emote1"), findsOneWidget);
 
       final context = tester.element(find.byType(FloatingBar));
-      Provider.of<Pack>(context, listen: false).clear();
+      await Provider.of<Pack>(context, listen: false).clear();
       await tester.pump();
       expect(find.text("Seems empty here…"), findsOneWidget);
     });
@@ -380,22 +390,14 @@ void main() {
     _setScreenSize(tester, const Size(412, 800));
     await _withFeed(() async {
       await _pumpApp(tester);
-      List<EmoteTile> tiles() =>
-          tester.widgetList<EmoteTile>(find.byType(EmoteTile)).toList();
-      // A tile that wasn't rebuilt keeps the same widget
-      int rebuilt(List<EmoteTile> before) => [
-        for (final (i, tile) in tiles().indexed)
-          if (!identical(tile, before[i])) tile,
-      ].length;
-
-      final initial = tiles();
+      final initial = _tiles(tester);
       expect(initial.length, greaterThan(1));
 
       for (final code in ["emote0", "emote1", "emote0"]) {
-        final before = tiles();
+        final before = _tiles(tester);
         await _tap(tester, find.text(code));
-        expect(tiles(), hasLength(before.length));
-        expect(rebuilt(before), 1);
+        expect(_tiles(tester), hasLength(before.length));
+        expect(_rebuiltTiles(tester, before), 1);
       }
       expect(
         tester.widget<EmoteTile>(find.byType(EmoteTile).at(1)).selected,
@@ -403,6 +405,62 @@ void main() {
       );
     });
   });
+
+  testWidgets('Selecting an emote in the pack only rebuilds its tile', (
+    WidgetTester tester,
+  ) async {
+    _setScreenSize(tester, const Size(412, 800));
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      for (var i = 0; i < 10; i++) {
+        await _tap(tester, find.text("emote$i"));
+      }
+      await _tap(tester, find.byTooltip("Your pack"));
+      expect(_tiles(tester), hasLength(10));
+
+      for (var tap = 0; tap < 2; tap++) {
+        final before = _tiles(tester);
+        await _tap(tester, find.text("emote3"));
+        expect(_tiles(tester), hasLength(10));
+        expect(_rebuiltTiles(tester, before), 1);
+      }
+    });
+  });
+
+  for (final size in [
+    const Size(360, 640),
+    const Size(412, 800),
+    const Size(800, 360),
+  ]) {
+    testWidgets('A failed save keeps the selection to retry at $size', (
+      WidgetTester tester,
+    ) async {
+      _setScreenSize(tester, size);
+      final repository = MemoryPackRepository()..failSaves = true;
+      final reporter = MemoryErrorReporter();
+      await _withFeed(() async {
+        await _pumpApp(
+          tester,
+          packRepository: repository,
+          errorReporter: reporter,
+        );
+        await _tap(tester, find.text("emote0"));
+        await _tap(tester, find.textContaining("Save pack"));
+        expect(find.text("Couldn't save your pack"), findsOneWidget);
+        expect(find.textContaining("Save pack"), findsOneWidget);
+        expect(reporter.reports.single.fatal, isFalse);
+
+        await _tap(tester, find.byTooltip("Your pack"));
+        expect(find.byType(EmoteTile), findsOneWidget);
+
+        repository.failSaves = false;
+        await _tap(tester, find.text("Retry"));
+        expect(repository.saved.single.code, "emote0");
+        expect(find.textContaining("Save pack"), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
 
   testWidgets('Settings button follows the scroll position', (
     WidgetTester tester,

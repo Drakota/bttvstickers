@@ -161,4 +161,21 @@ void main() {
     final names = documents.listSync().map((e) => e.uri.pathSegments.last);
     expect(names, ['$kPackFileName.json']);
   });
+
+  test('A failed write leaves the saved pack as it was', () async {
+    final pack = await _loadPack();
+    // A folder in the way of the temporary file makes the write fail
+    final blocker = Directory('${packFile.path}.tmp');
+    await blocker.create();
+    pack.toggleSelection(_pogChamp());
+    await expectLater(pack.seal(), throwsA(isA<FileSystemException>()));
+    await expectLater(pack.clear(), throwsA(isA<FileSystemException>()));
+    expect(await packFile.readAsString(), _savedPack);
+    expect(pack.added, hasLength(3));
+    expect(pack.isEmoteSelected(_pogChamp()), isTrue);
+
+    await blocker.delete();
+    await pack.seal();
+    expect((await _loadPack()).added, hasLength(4));
+  });
 }

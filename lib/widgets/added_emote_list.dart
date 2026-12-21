@@ -5,6 +5,7 @@ import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/widgets/emote_grid.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -17,20 +18,38 @@ class AddedEmoteList extends StatefulWidget {
 }
 
 class _AddedEmoteListState extends State<AddedEmoteList> {
-  final Map<String, Emote> _addedEmotes = {};
+  late final Pack _pack;
+  Map<String, Emote> _addedEmotes = {};
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final pack = Provider.of<Pack>(context);
+  void initState() {
+    super.initState();
+    _pack = Provider.of<Pack>(context, listen: false);
+    _addedEmotes = _listedEmotes();
+    _pack.addListener(_onPackChanged);
+  }
+
+  @override
+  void dispose() {
+    _pack.removeListener(_onPackChanged);
+    super.dispose();
+  }
+
+  // Tiles follow the selection themselves, so the grid only rebuilds when the
+  // emotes it lists change
+  void _onPackChanged() {
+    final emotes = _listedEmotes();
+    if (listEquals([...emotes.keys], [..._addedEmotes.keys])) return;
+    setState(() => _addedEmotes = emotes);
+  }
+
+  Map<String, Emote> _listedEmotes() => {
     // Unselected emotes stay listed while editing, so they can be picked again
-    if (!pack.isEditing) _addedEmotes.clear();
+    if (_pack.isEditing) ..._addedEmotes,
     // Tapping a saved emote moves the rest of the pack to the selection
     // until it's saved again, so show both
-    for (final emote in [...pack.added, ...pack.selected]) {
-      _addedEmotes[emote.id] = emote;
-    }
-  }
+    for (final emote in [..._pack.added, ..._pack.selected]) emote.id: emote,
+  };
 
   @override
   Widget build(BuildContext context) {

@@ -12,7 +12,10 @@ class PackReaderTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val packJson = """{"emotes": [{"code": "Kappa"}, {"code": "PogChamp"}]}"""
+    private val packJson = """{"emotes": [${emoteJson("Kappa")}, ${emoteJson("PogChamp")}]}"""
+
+    private fun emoteJson(code: String) =
+        """{"id": "1", "code": "$code", "imageType": "png", "imageUrl": "https://example.com/1.png"}"""
 
     private fun packFile() = File(folder.root, "pack.json")
 
@@ -22,8 +25,8 @@ class PackReaderTest {
 
         val emotes = PackReader(packFile()).readIfChanged()!!
 
-        assertEquals(2, emotes.length())
-        assertEquals("Kappa", emotes.getJSONObject(0).getString("code"))
+        assertEquals(2, emotes.size)
+        assertEquals("Kappa", emotes[0].code)
     }
 
     @Test
@@ -34,11 +37,11 @@ class PackReaderTest {
                 """"imageUrl":"https://cdn.betterttv.net/emote/55028cd2135896936880fdd7/3x.png"}]}"""
         )
 
-        val emote = PackReader(packFile()).readIfChanged()!!.getJSONObject(0)
+        val emote = PackReader(packFile()).readIfChanged()!!.first()
 
-        assertEquals("FeelsGoodMan", emote.getString("code"))
-        assertEquals("png", emote.getString("imageType"))
-        assertEquals("https://cdn.betterttv.net/emote/55028cd2135896936880fdd7/3x.png", emote.getString("imageUrl"))
+        assertEquals("FeelsGoodMan", emote.code)
+        assertEquals("png", emote.imageType)
+        assertEquals("https://cdn.betterttv.net/emote/55028cd2135896936880fdd7/3x.png", emote.imageUrl)
     }
 
     @Test
@@ -55,12 +58,12 @@ class PackReaderTest {
 
         val emotes = PackReader(packFile()).readIfChanged()!!
 
-        assertEquals(2, emotes.length())
-        assertEquals("monkaS", emotes.getJSONObject(0).getString("code"))
-        assertEquals("gif", emotes.getJSONObject(1).getString("imageType"))
+        assertEquals(2, emotes.size)
+        assertEquals("monkaS", emotes[0].code)
+        assertEquals("gif", emotes[1].imageType)
         assertEquals(
             "https://cdn.betterttv.net/emote/566ca04265dbbdab32ec054a/3x.gif",
-            emotes.getJSONObject(1).getString("imageUrl"),
+            emotes[1].imageUrl,
         )
     }
 
@@ -91,22 +94,22 @@ class PackReaderTest {
         val reader = PackReader(file)
         reader.readIfChanged()
 
-        file.writeText("""{"emotes": [{"code": "LUL"}]}""")
+        file.writeText("""{"emotes": [${emoteJson("LUL")}]}""")
         file.setLastModified(2_000)
 
-        assertEquals(1, reader.readIfChanged()!!.length())
+        assertEquals(1, reader.readIfChanged()!!.size)
     }
 
     @Test
     fun isEmptyWithoutAPack() {
-        assertEquals(0, PackReader(packFile()).readIfChanged()!!.length())
+        assertEquals(0, PackReader(packFile()).readIfChanged()!!.size)
     }
 
     @Test
     fun isEmptyWithoutEmotes() {
         packFile().writeText("{}")
 
-        assertEquals(0, PackReader(packFile()).readIfChanged()!!.length())
+        assertEquals(0, PackReader(packFile()).readIfChanged()!!.size)
     }
 
     @Test
@@ -122,6 +125,27 @@ class PackReaderTest {
         }
         file.writeText(packJson)
 
-        assertEquals(2, reader.readIfChanged()!!.length())
+        assertEquals(2, reader.readIfChanged()!!.size)
+    }
+
+    @Test
+    fun skipsDamagedEmotes() {
+        val damaged = listOf(
+            "null",
+            "3",
+            "\"not an emote\"",
+            "[]",
+            "{}",
+            emoteJson("NoUrl").replace("imageUrl", "other"),
+            emoteJson("NullType").replace("\"png\"", "null"),
+            emoteJson("NumberId").replace("\"1\"", "1"),
+        )
+        packFile().writeText(
+            """{"emotes": [${emoteJson("Kappa")}, ${damaged.joinToString()}, ${emoteJson("PogChamp")}]}"""
+        )
+
+        val emotes = PackReader(packFile()).readIfChanged()!!
+
+        assertEquals(listOf("Kappa", "PogChamp"), emotes.map { it.code })
     }
 }

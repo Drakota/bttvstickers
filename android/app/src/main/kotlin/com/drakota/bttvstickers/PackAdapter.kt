@@ -7,24 +7,22 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.ImageView
 import com.bumptech.glide.Glide
-import org.json.JSONArray
-import org.json.JSONObject
 
 
-class PackAdapter(var context: Context, var emotes: JSONArray, var commitContent: (emote: JSONObject) -> Unit) : BaseAdapter() {
+class PackAdapter(var context: Context, var emotes: List<Emote>, var commitContent: (emote: Emote) -> Unit) : BaseAdapter() {
     private val inflator: LayoutInflater = LayoutInflater.from(context)
 
-    fun updateEmotes(emotes: JSONArray) {
+    fun updateEmotes(emotes: List<Emote>) {
         this.emotes = emotes
         notifyDataSetChanged()
     }
 
     override fun getCount(): Int {
-        return emotes.length()
+        return emotes.size
     }
 
-    override fun getItem(position: Int): JSONObject {
-        return emotes.get(position) as JSONObject
+    override fun getItem(position: Int): Emote {
+        return emotes[position]
     }
 
     override fun getItemId(position: Int): Long {
@@ -32,10 +30,10 @@ class PackAdapter(var context: Context, var emotes: JSONArray, var commitContent
     }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val emote = emotes.get(position) as JSONObject
+        val emote = emotes[position]
         val view = convertView ?: inflator.inflate(R.layout.emote, parent, false)
 
-        view.contentDescription = emote.optString("code")
+        view.contentDescription = emote.code
         view.setOnClickListener(View.OnClickListener { _ ->
             commitContent(emote)
             Utils.performHapticFeedback(context, 15)
@@ -43,8 +41,7 @@ class PackAdapter(var context: Context, var emotes: JSONArray, var commitContent
         })
 
         val imageView = view.findViewById<ImageView>(R.id.EmoteImage)
-        val url = emote.getString("imageUrl")
-        Glide.with(context).load(url).into(imageView)
+        Glide.with(context).load(emote.imageUrl).into(imageView)
         return view
     }
 }

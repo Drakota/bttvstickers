@@ -30,10 +30,6 @@ ThemeData buildAppTheme(ColorScheme colorScheme) {
       backgroundColor: colorScheme.secondary,
       contentTextStyle: TextStyle(color: colorScheme.onSecondary),
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: colorScheme.secondary,
-      foregroundColor: colorScheme.onSecondary,
-    ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: colorScheme.secondary,
