@@ -5,8 +5,8 @@ import 'package:bttvstickers/widgets/settings_header.dart';
 import 'package:bttvstickers/widgets/settings_tile.dart';
 import 'package:bttvstickers/widgets/theme_selector.dart';
 import 'package:bttvstickers/widgets/version_footer.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends StatefulWidget {
   static const routeName = "/settings";
@@ -123,7 +123,10 @@ class _SettingsCard extends StatelessWidget {
                       SettingsRow(
                         icon: Icons.star_outline_rounded,
                         title: "Rate the app",
-                        onTap: () => InAppReview.instance.openStoreListing(),
+                        onTap: () => launchUrl(
+                          Uri.parse(kStoreListingUrl),
+                          mode: LaunchMode.externalApplication,
+                        ),
                       ),
                     ],
                   ),

@@ -1,9 +1,8 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
     id "com.google.gms.google-services"
     id "com.google.firebase.crashlytics"
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -19,17 +18,13 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.drakota.bttvstickers"
-    compileSdk 36
-    ndkVersion flutter.ndkVersion
+    namespace = "com.drakota.bttvstickers"
+    compileSdk = 36
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    sourceSets {
-        main.java.srcDirs += 'src/main/kotlin'
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     lint {
@@ -37,29 +32,29 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.drakota.bttvstickers"
-        minSdkVersion 24
-        targetSdkVersion 36
-        versionCode flutter.versionCode
-        versionName flutter.versionName
+        applicationId = "com.drakota.bttvstickers"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
     }
     signingConfigs {
         release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+            keyAlias = keystoreProperties['keyAlias']
+            keyPassword = keystoreProperties['keyPassword']
+            storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+            storePassword = keystoreProperties['storePassword']
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.release
         }
     }
     // Uncomment for debug app signing
     // buildTypes {
     //     release {
-    //         signingConfig signingConfigs.debug
+    //         signingConfig = signingConfigs.debug
     //     }
     // }
 }
@@ -71,12 +66,12 @@ kotlin {
 }
 
 flutter {
-    source '../..'
+    source = '../..'
 }
 
 dependencies {
-    implementation 'com.github.bumptech.glide:glide:4.12.0'
-    implementation "androidx.constraintlayout:constraintlayout:2.0.4"
+    implementation 'com.github.bumptech.glide:glide:5.0.7'
+    implementation "androidx.constraintlayout:constraintlayout:2.2.2"
 
     testImplementation "junit:junit:4.13.2"
     // Android's org.json is a stub in local unit tests.

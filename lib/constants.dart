@@ -34,6 +34,8 @@ const kSettingsFileName = "settings";
 const kPackFileName = "pack";
 
 // Settings constants
+const kStoreListingUrl =
+    "https://play.google.com/store/apps/details?id=com.drakota.bttvstickers";
 const kDefaultTheme = ThemeMode.system;
 
 // NavBar constants
