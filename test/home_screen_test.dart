@@ -11,12 +11,14 @@ import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/floating_bar.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import 'fakes/memory_pack_repository.dart';
+import 'fakes/memory_settings_repository.dart';
 
 // Emote images never finish loading, so tests don't depend on the network
 class _PendingHttpClient extends Fake implements HttpClient {
@@ -51,8 +53,12 @@ Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => Settings()),
-        ChangeNotifierProvider(create: (context) => Pack()),
+        ChangeNotifierProvider(
+          create: (context) => Settings(MemorySettingsRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => Pack(MemoryPackRepository()),
+        ),
       ],
       child: const App(),
     ),
@@ -121,11 +127,6 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     HttpOverrides.global = _PendingHttpOverrides();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('plugins.flutter.io/path_provider'),
-          (call) => Completer<String>().future,
-        );
   });
 
   for (final width in [320.0, 360.0, 390.0, 412.0, 430.0]) {

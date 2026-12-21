@@ -58,7 +58,7 @@ class ThemeSelector extends StatelessWidget {
         ),
       ],
       selected: {settings.theme},
-      onSelectionChanged: (value) => settings.theme = value.first,
+      onSelectionChanged: (value) => settings.setTheme(value.first),
     );
   }
 }

@@ -1,35 +1,24 @@
-import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/models/json_serializable.dart';
-import 'package:bttvstickers/utils/enum_from_string.dart';
-import 'package:bttvstickers/utils/file_helpers.dart';
+import 'package:bttvstickers/services/settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-class Settings extends ChangeNotifier implements JsonSerializable {
-  ThemeMode _theme = ThemeMode.system;
-  final String _fileName = kSettingsFileName;
+class Settings extends ChangeNotifier {
+  Settings(this._repository);
 
-  Settings() {
-    fromJson(getJsonFromFile(_fileName));
-  }
+  final SettingsRepository _repository;
+  ThemeMode _theme = ThemeMode.system;
 
   ThemeMode get theme => _theme;
-  set theme(ThemeMode theme) {
+
+  /// Reads the saved settings, once, before the app is shown.
+  Future<void> load() async {
+    _theme = await _repository.loadTheme() ?? ThemeMode.system;
+    notifyListeners();
+  }
+
+  /// Done once the setting is written.
+  Future<void> setTheme(ThemeMode theme) {
     _theme = theme;
-    saveModelToJsonFile(this, _fileName);
     notifyListeners();
-  }
-
-  Future<void> fromJson(Future<Map<String, dynamic>> futureJson) async {
-    var json = await futureJson;
-    final theme = json['theme'] as String?;
-    if (theme != null) {
-      _theme = enumFromString(ThemeMode.values, theme) ?? ThemeMode.system;
-    }
-    notifyListeners();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return {'theme': _theme.toString()};
+    return _repository.saveTheme(theme);
   }
 }
