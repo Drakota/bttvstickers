@@ -8,20 +8,40 @@ import 'package:bttvstickers/widgets/version_footer.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   static String routeName = "/settings";
 
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final animation = CurvedAnimation(
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  CurvedAnimation? _animation;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The route isn't available in initState, and keeps the same animation
+    _animation ??= CurvedAnimation(
       parent:
           ModalRoute.of(context)?.animation ??
           const AlwaysStoppedAnimation(1.0),
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
+  }
+
+  @override
+  void dispose() {
+    _animation?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = _animation!;
 
     return Scaffold(
       backgroundColor: Colors.transparent,

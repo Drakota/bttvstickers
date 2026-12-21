@@ -10,6 +10,7 @@ import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/floating_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -309,6 +310,39 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(_settingsButtonHeight(tester), height);
+    });
+  });
+
+  testWidgets('Controllers and animations are disposed', (
+    WidgetTester tester,
+  ) async {
+    final undisposed = <Object>{};
+    void onObjectEvent(ObjectEvent event) {
+      final object = event.object;
+      if (object is! TextEditingController &&
+          object is! ScrollController &&
+          object is! CurvedAnimation) {
+        return;
+      }
+      if (event is ObjectCreated) undisposed.add(object);
+      if (event is ObjectDisposed) undisposed.remove(object);
+    }
+
+    FlutterMemoryAllocations.instance.addListener(onObjectEvent);
+    addTearDown(
+      () => FlutterMemoryAllocations.instance.removeListener(onObjectEvent),
+    );
+
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await _tap(tester, find.byTooltip("Search"));
+      await _tap(tester, find.byTooltip("Close search"));
+      await _tap(tester, find.byTooltip("Settings"));
+      await _tap(tester, find.text("Tutorial"));
+      await _tap(tester, find.byTooltip("Close"));
+      await _tap(tester, find.byTooltip("Back"));
+      await tester.pumpWidget(const SizedBox());
+      expect(undisposed, isEmpty);
     });
   });
 

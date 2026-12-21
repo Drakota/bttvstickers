@@ -96,7 +96,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
     super.dispose();
   }
 
