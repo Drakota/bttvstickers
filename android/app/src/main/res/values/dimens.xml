@@ -13,6 +13,7 @@
     <dimen name="emote_cell_width">72dp</dimen>
     <dimen name="emote_tile_radius">16dp</dimen>
     <dimen name="emote_image_padding">8dp</dimen>
+    <dimen name="emote_spinner_size">24dp</dimen>
     <dimen name="empty_pack_image_size">112dp</dimen>
     <dimen name="empty_pack_text_width">280dp</dimen>
     <dimen name="empty_pack_side_by_side_height">200dp</dimen>
