@@ -1,6 +1,5 @@
 package com.drakota.bttvstickers
 
-import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -16,16 +15,23 @@ class PackReader(private val packFile: File) {
      * Blocks on disk, so call it off the main thread.
      */
     @Throws(IOException::class, JSONException::class)
-    fun readIfChanged(): JSONArray? {
+    fun readIfChanged(): List<Emote>? {
         val modified = if (packFile.exists()) packFile.lastModified() else NO_FILE
         if (modified == loadedModified) return null
         val emotes = if (modified == NO_FILE) {
-            JSONArray()
+            emptyList()
         } else {
-            JSONObject(packFile.readText(Charsets.UTF_8)).optJSONArray("emotes") ?: JSONArray()
+            parse(packFile.readText(Charsets.UTF_8))
         }
         loadedModified = modified
         return emotes
+    }
+
+    private fun parse(json: String): List<Emote> {
+        val emotes = JSONObject(json).optJSONArray("emotes") ?: return emptyList()
+        return (0 until emotes.length()).mapNotNull { index ->
+            emotes.optJSONObject(index)?.let(Emote::fromJson)
+        }
     }
 
     private companion object {

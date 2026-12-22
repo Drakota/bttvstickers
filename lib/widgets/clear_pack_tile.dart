@@ -1,5 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/utils/save_with_feedback.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -30,12 +31,11 @@ class ClearPackTile extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    pack.clear();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Pack cleared"),
-        duration: kDefaultSnackBarLifetime,
-      ),
+    await saveWithFeedback(
+      context,
+      save: pack.clear,
+      successMessage: "Pack cleared",
+      failureMessage: "Couldn't clear your pack",
     );
   }
 

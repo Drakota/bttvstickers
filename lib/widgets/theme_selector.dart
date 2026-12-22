@@ -1,5 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/settings.dart';
+import 'package:bttvstickers/utils/save_with_feedback.dart';
 import 'package:bttvstickers/widgets/settings_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +59,11 @@ class ThemeSelector extends StatelessWidget {
         ),
       ],
       selected: {settings.theme},
-      onSelectionChanged: (value) => settings.setTheme(value.first),
+      onSelectionChanged: (value) => saveWithFeedback(
+        context,
+        save: () => settings.setTheme(value.first),
+        failureMessage: "Couldn't save the theme",
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/utils/save_with_feedback.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -30,7 +31,12 @@ class PackButton extends StatelessWidget {
           ? const SizedBox.shrink()
           : FilledButton.icon(
               key: const ValueKey("pack-button"),
-              onPressed: () => pack.seal(),
+              onPressed: () => saveWithFeedback(
+                context,
+                save: pack.seal,
+                failureMessage: "Couldn't save your pack",
+                failureMargin: kPackSaveFailureMargin,
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: colorScheme.secondary,
                 foregroundColor: colorScheme.onSecondary,

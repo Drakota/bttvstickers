@@ -22,9 +22,7 @@ import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.FutureTarget
-import org.json.JSONArray
 import org.json.JSONException
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ExecutorService
@@ -54,9 +52,9 @@ class StickerInputMethod : InputMethodService() {
     private var packReader: PackReader? = null
     private var viewIsDark: Boolean? = null
 
-    private fun mimeTypeOf(emote: JSONObject) = "image/" + emote.getString("imageType")
+    private fun mimeTypeOf(emote: Emote) = "image/" + emote.imageType
 
-    private fun sendEmote(emote: JSONObject) {
+    private fun sendEmote(emote: Emote) {
         val editorInfo = currentInputEditorInfo ?: return
         if (acceptsMimeType(EditorInfoCompat.getContentMimeTypes(editorInfo), mimeTypeOf(emote))) {
             commitContent(emote)
@@ -65,13 +63,13 @@ class StickerInputMethod : InputMethodService() {
         }
     }
 
-    private fun commitName(emote: JSONObject) {
+    private fun commitName(emote: Emote) {
         val inputConnection = currentInputConnection ?: return
         val textBefore = inputConnection.getTextBeforeCursor(1, 0)
-        inputConnection.commitText(emoteText(emote.getString("code"), textBefore), 1)
+        inputConnection.commitText(emoteText(emote.code, textBefore), 1)
     }
 
-    private fun commitImage(emote: JSONObject, file: File) {
+    private fun commitImage(emote: Emote, file: File) {
         val inputConnection = currentInputConnection ?: return
         val editorInfo = currentInputEditorInfo ?: return
         val contentUri = FileProvider.getUriForFile(
@@ -81,7 +79,7 @@ class StickerInputMethod : InputMethodService() {
         )
         val inputContentInfo = InputContentInfoCompat(
                 contentUri,
-                ClipDescription(emote.getString("code"), arrayOf(mimeTypeOf(emote))),
+                ClipDescription(emote.code, arrayOf(mimeTypeOf(emote))),
                 null
         )
         var flags = 0
@@ -99,23 +97,22 @@ class StickerInputMethod : InputMethodService() {
         if (!sent) commitName(emote)
     }
 
-    private fun commitContent(emote: JSONObject) {
+    private fun commitContent(emote: Emote) {
         val cacheDir = applicationContext.externalCacheDir
         if (cacheDir == null) {
             Log.w(TAG, "No cache directory to send the sticker from")
             return
         }
-        val imageType = emote.getString("imageType")
         val sendSession = session
         val download = Glide
                 .with(applicationContext)
                 .downloadOnly()
-                .load(emote.getString("imageUrl"))
+                .load(emote.imageUrl)
                 .submit()
 
         val task = worker.submit {
             val result = runCatching {
-                val cacheFile = StickerCache(cacheDir).newFile(imageType)
+                val cacheFile = StickerCache(cacheDir).newFile(emote.imageType)
                 download.get().copyTo(cacheFile, true)
                 cacheFile
             }
@@ -156,11 +153,11 @@ class StickerInputMethod : InputMethodService() {
         }
     }
 
-    private fun showEmotes(adapter: PackAdapter, emotes: JSONArray) {
+    private fun showEmotes(adapter: PackAdapter, emotes: List<Emote>) {
         // The view may have been replaced while the pack was read.
         if (adapter !== packAdapter) return
         adapter.updateEmotes(emotes)
-        val isEmpty = emotes.length() == 0
+        val isEmpty = emotes.isEmpty()
         emoteList?.visibility = if (isEmpty) View.GONE else View.VISIBLE
         emptyPack?.visibility = if (isEmpty) View.VISIBLE else View.GONE
     }
@@ -215,7 +212,7 @@ class StickerInputMethod : InputMethodService() {
         root.findViewById<ImageButton>(R.id.EditPackBtn).setOnClickListener { openApp() }
         root.findViewById<ImageButton>(R.id.BackspaceBtn).setOnClickListener { backspace() }
 
-        val adapter = PackAdapter(context, JSONArray(), this::sendEmote)
+        val adapter = PackAdapter(context, emptyList(), this::sendEmote)
         val list: EmoteGridView = root.findViewById(R.id.EmoteList)
         list.adapter = adapter
         emoteList = list

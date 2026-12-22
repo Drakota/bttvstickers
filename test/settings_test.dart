@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bttvstickers/models/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,5 +24,17 @@ void main() {
     final reloaded = Settings(repository);
     await reloaded.load();
     expect(reloaded.theme, ThemeMode.dark);
+  });
+
+  test('A theme that fails to save is not applied', () async {
+    final repository = MemorySettingsRepository()..theme = ThemeMode.light;
+    final settings = Settings(repository);
+    await settings.load();
+    repository.failSaves = true;
+    await expectLater(
+      settings.setTheme(ThemeMode.dark),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(settings.theme, ThemeMode.light);
   });
 }

@@ -5,6 +5,7 @@ import 'package:bttvstickers/widgets/settings_header.dart';
 import 'package:bttvstickers/widgets/settings_tile.dart';
 import 'package:bttvstickers/widgets/theme_selector.dart';
 import 'package:bttvstickers/widgets/version_footer.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -78,6 +79,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
 class _SettingsCard extends StatelessWidget {
   const _SettingsCard();
 
+  Future<void> _openStoreListing(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    bool opened;
+    try {
+      opened = await launchUrl(
+        Uri.parse(kStoreListingUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } on PlatformException {
+      opened = false;
+    }
+    if (opened) return;
+    messenger.showSnackBar(
+      const SnackBar(content: Text("Couldn't open the Play Store")),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -123,10 +141,7 @@ class _SettingsCard extends StatelessWidget {
                       SettingsRow(
                         icon: Icons.star_outline_rounded,
                         title: "Rate the app",
-                        onTap: () => launchUrl(
-                          Uri.parse(kStoreListingUrl),
-                          mode: LaunchMode.externalApplication,
-                        ),
+                        onTap: () => _openStoreListing(context),
                       ),
                     ],
                   ),
