@@ -170,11 +170,18 @@ void main() {
     expect((await _loadPack()).added, isEmpty);
   });
 
-  test('Without a saved pack, the pack is empty', () async {
+  test('Without a saved pack, the starter pack is saved', () async {
     await packFile.delete();
-    final pack = await _loadPack();
-    expect(pack.added, isEmpty);
-    expect(pack.canClear, isFalse);
+    final codes = (await _loadPack()).added.map((e) => e.code).toList();
+    expect(codes, isNotEmpty);
+    final saved = await FilePackRepository().load();
+    expect(saved!.single.emotes.map((e) => e.code), codes);
+  });
+
+  test('The starter pack does not come back once cleared', () async {
+    await packFile.delete();
+    await (await _loadPack()).clear();
+    expect((await _loadPack()).added, isEmpty);
   });
 
   // Earlier versions could leave a cut off file when closed mid save

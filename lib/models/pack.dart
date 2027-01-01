@@ -2,6 +2,7 @@ import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/extensions/first_where_or_null.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/saved_pack.dart';
+import 'package:bttvstickers/models/starter_pack.dart';
 import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,9 +84,12 @@ class Pack extends ChangeNotifier {
 
   /// Reads the saved packs, once, before the pack is shown.
   Future<void> load() async {
-    _packs = await _repository.load() ?? _packs;
+    final saved = await _repository.load();
+    _packs = saved ?? [starterPack()];
     _open(_packs.first.id, const []);
     notifyListeners();
+    // The keyboard only shows what is saved
+    if (saved == null) await _repository.save(_packs);
   }
 
   void _open(String id, Iterable<Emote> picked) {

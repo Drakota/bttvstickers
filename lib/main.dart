@@ -2,7 +2,9 @@ import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/screens/home_screen.dart';
+import 'package:bttvstickers/screens/setup_screen.dart';
 import 'package:bttvstickers/services/error_reporter.dart';
+import 'package:bttvstickers/services/keyboard_setup.dart';
 import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:bttvstickers/services/settings_repository.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
@@ -23,12 +25,20 @@ Future<void> main() async {
 
   final settings = Settings(FileSettingsRepository());
   final pack = Pack(FilePackRepository());
+  final keyboardSetup = PlatformKeyboardSetup();
+  var needsSetup = false;
   // Loaded before the first frame, so the theme and pack don't change on screen
   await Future.wait<void>([
     // Crashes while developing would count as users' crashes
     FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(!kDebugMode),
     _loadOrReport(settings.load(), errorReporter),
     _loadOrReport(pack.load(), errorReporter),
+    _loadOrReport(
+      keyboardSetup.status.first.then(
+        (status) => needsSetup = !status.isEnabled,
+      ),
+      errorReporter,
+    ),
   ]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
@@ -37,10 +47,11 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<ErrorReporter>.value(value: errorReporter),
+        Provider<KeyboardSetup>.value(value: keyboardSetup),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: pack),
       ],
-      child: const App(),
+      child: App(needsSetup: needsSetup),
     ),
   );
 }
@@ -56,7 +67,10 @@ Future<void> _loadOrReport(Future<void> load, ErrorReporter reporter) async {
 }
 
 class App extends StatelessWidget {
-  const App({super.key});
+  /// Opens the setup over the home screen.
+  final bool needsSetup;
+
+  const App({super.key, this.needsSetup = false});
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +83,9 @@ class App extends StatelessWidget {
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
       home: const HomeScreen(),
+      routes: {SetupScreen.routeName: (context) => const SetupScreen()},
+      // Keeps the home screen under the setup
+      initialRoute: needsSetup ? SetupScreen.routeName : null,
       navigatorObservers: [
         // Firebase isn't initialized in widget tests
         if (Firebase.apps.isNotEmpty)

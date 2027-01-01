@@ -221,6 +221,19 @@ const kEmoteTileCheckInset = 6.0;
 const kEmoteTileDotSize = 8.0;
 const kEmoteTileDotInset = 8.0;
 
-// Strings
-const kTutorialWarning =
-    "Google deprecated the feature that provided the possibility to add stickers to Gboard. Starting from 2.0.0, BTTV Stickers includes it's own keyboard that provides the same functionality without relying on Google's keyboard";
+// SetupScreen constants
+const kSetupMaxWidth = 560.0;
+const kSetupStepSpacing = 12.0;
+const kSetupStepBorderWidth = 2.0;
+const kSetupStepTime = Duration(milliseconds: 250);
+const kSetupWaitingOpacity = 0.5;
+const kSetupContentSpacing = 12.0;
+const kSetupBadgeSize = 28.0;
+const kSetupBadgeIconSize = 18.0;
+const kSetupBadgeSpacing = 12.0;
+const kSetupSentEmoteHeight = 96.0;
+const kSetupTestBoxRadius = 24.0;
+const kSetupTestBoxPadding = EdgeInsets.symmetric(
+  horizontal: 18.0,
+  vertical: 14.0,
+);
