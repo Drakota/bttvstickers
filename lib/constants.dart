@@ -1,4 +1,5 @@
 import 'package:bttvstickers/models/category.dart';
+import 'package:bttvstickers/models/emote_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 // General constants
@@ -11,20 +12,24 @@ const kDefaultDebounceTime = Duration(milliseconds: 250);
 const kDefaultCardBorderSize = 2.0;
 
 // API constants
-const kEmotesApiBaseUrl = "https://api.betterttv.net/3";
-const kTopEmotesUrl = "$kEmotesApiBaseUrl/emotes/shared/top";
-const kTrendingEmotesUrl = "$kEmotesApiBaseUrl/emotes/shared/trending";
-const kSharedEmotesUrl = "$kEmotesApiBaseUrl/emotes/shared";
-const kSharedSearchEmotesUrl = "$kSharedEmotesUrl/search";
-const kGlobalEmotesUrl = "$kEmotesApiBaseUrl/cached/emotes/global";
+const kEmotesRequestTimeout = Duration(seconds: 10);
+const _bttvApiUrl = "https://api.betterttv.net/3";
+const kBttvFeedUrls = {
+  Category.top: "$_bttvApiUrl/emotes/shared/top",
+  Category.trending: "$_bttvApiUrl/emotes/shared/trending",
+  Category.shared: "$_bttvApiUrl/emotes/shared",
+  Category.global: "$_bttvApiUrl/cached/emotes/global",
+};
 const kEmoteCdnUrl = "https://cdn.betterttv.net/emote";
 // BTTV now answers {"message": "unauthorized"} on the shared emote
-// endpoints (top, trending, shared, search) unless the request looks
-// like it comes from betterttv.com
-const kEmotesApiHeaders = {
+// endpoints (top, trending, shared) unless the request looks like it comes
+// from betterttv.com
+const kBttvApiHeaders = {
   "Origin": "https://betterttv.com",
   "Referer": "https://betterttv.com/",
 };
+const kSevenTvApiUrl = "https://7tv.io/v4/gql";
+const kSevenTvCdnUrl = "https://cdn.7tv.app/emote";
 
 // InfiniteScrollView constants
 const kItemLimit = 50;
@@ -167,6 +172,22 @@ const kEmptyPackHintOpacity = 0.28;
 const kEmoteListSpacing = 8.0;
 // Four columns on phones from 360 to 450 wide in portrait
 const kEmoteTileMaxWidth = 100.0;
+
+// Provider constants
+const kProviderLabels = {
+  EmoteProvider.bttv: "BTTV",
+  EmoteProvider.sevenTv: "7TV",
+  EmoteProvider.ffz: "FFZ",
+};
+
+// EmoteDetails constants
+const kEmoteDetailsImageSize = 112.0;
+const kEmoteDetailsPadding = EdgeInsets.fromLTRB(24.0, 0.0, 24.0, 32.0);
+const kEmoteDetailsSpacing = 12.0;
+
+// ProviderMark constants
+const kProviderMarkFontSize = 9.0;
+const kProviderMarkOpacity = 0.45;
 
 // EmoteTile constants
 const kEmoteTileFadeInTime = Duration(milliseconds: 350);

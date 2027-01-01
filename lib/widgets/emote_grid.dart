@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 class EmoteGrid extends StatelessWidget {
   final List<Emote> emotes;
   final double bottomPadding;
+  final bool showProvider;
 
   const EmoteGrid({
     super.key,
     required this.emotes,
     required this.bottomPadding,
+    this.showProvider = false,
   });
 
   @override
@@ -30,7 +32,7 @@ class EmoteGrid extends StatelessWidget {
         ),
         delegate: SliverChildBuilderDelegate(
           (BuildContext context, int index) =>
-              PackEmoteTile(emote: emotes[index]),
+              PackEmoteTile(emote: emotes[index], showProvider: showProvider),
           childCount: emotes.length,
         ),
       ),

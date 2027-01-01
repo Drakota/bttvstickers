@@ -1,13 +1,19 @@
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/widgets/emote_details.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class PackEmoteTile extends StatelessWidget {
   final Emote emote;
+  final bool showProvider;
 
-  const PackEmoteTile({super.key, required this.emote});
+  const PackEmoteTile({
+    super.key,
+    required this.emote,
+    this.showProvider = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +27,8 @@ class PackEmoteTile extends StatelessWidget {
         emote: emote,
         selected: state.selected,
         added: state.added,
+        showProvider: showProvider,
+        onLongPress: () => showEmoteDetails(context, emote),
         onTap: () =>
             Provider.of<Pack>(context, listen: false).toggleSelection(emote),
       ),
