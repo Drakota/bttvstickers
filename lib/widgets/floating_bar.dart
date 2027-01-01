@@ -1,9 +1,8 @@
-import 'dart:ui';
-
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
 import 'package:bttvstickers/widgets/chip_row.dart';
 import 'package:bttvstickers/widgets/clearable_textfield.dart';
+import 'package:bttvstickers/widgets/floating_bar_shell.dart';
 import 'package:bttvstickers/widgets/selectable_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,52 +24,10 @@ class FloatingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    const shape = StadiumBorder();
-
-    return DecoratedBox(
-      decoration: const ShapeDecoration(
-        shape: shape,
-        shadows: [
-          BoxShadow(
-            color: kFloatingBarShadowColor,
-            blurRadius: kFloatingBarShadowBlur,
-            offset: kFloatingBarShadowOffset,
-          ),
-        ],
-      ),
-      child: ClipPath(
-        clipper: const ShapeBorderClipper(shape: shape),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: kFloatingBarBlur,
-            sigmaY: kFloatingBarBlur,
-          ),
-          child: Material(
-            color: colorScheme.surfaceContainer.withValues(
-              alpha: kFloatingBarOpacity,
-            ),
-            shape: StadiumBorder(
-              side: BorderSide(
-                color: colorScheme.onSurface.withValues(
-                  alpha: kFloatingBarBorderOpacity,
-                ),
-              ),
-            ),
-            child: SizedBox(
-              height: kFloatingBarHeight,
-              child: IconTheme.merge(
-                data: const IconThemeData(size: kDefaultIconSize),
-                child: AnimatedSwitcher(
-                  duration: kFloatingBarSwitchTime,
-                  child: searching
-                      ? _buildSearch(context)
-                      : _buildFeeds(context),
-                ),
-              ),
-            ),
-          ),
-        ),
+    return FloatingBarShell(
+      child: AnimatedSwitcher(
+        duration: kFloatingBarSwitchTime,
+        child: searching ? _buildSearch(context) : _buildFeeds(context),
       ),
     );
   }
@@ -126,7 +83,7 @@ class FloatingBar extends StatelessWidget {
         ),
         Expanded(
           child: ClearableTextField(
-            hintText: "Search emotes",
+            hintText: "Search emotes or streamers",
             onChanged: onQueryChanged,
             debounceTime: kDefaultDebounceTime,
             autofocus: true,

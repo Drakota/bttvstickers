@@ -12,6 +12,7 @@ Search, discover and use BTTV emotes in any messaging apps using stickers
 ## Features
 - Sort emotes by top, trending, shared or global
 - Search 7TV emotes by name
+- Pick emotes from a streamer's 7TV sets
 - Collect emotes into one or more keyboard sticker packs
 - Use the sticker pack to add the image of an emote anywhere that supports images (WhatsApp, Messenger, Telegram...)
 - Type the name of an emote anywhere that doesn't support images (Twitch chat...)

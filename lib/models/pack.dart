@@ -42,6 +42,15 @@ class Pack extends ChangeNotifier {
 
   void toggleSelection(Emote emote) => _onceSaved(() => _toggle(emote));
 
+  /// Selects the emotes that the pack doesn't have yet.
+  void selectAll(Iterable<Emote> emotes) => _onceSaved(() {
+    final missing = _byKey(emotes.where((emote) => !isEmoteAdded(emote)));
+    if (missing.isEmpty) return;
+    _isEditing = true;
+    _selected.addAll(missing);
+    notifyListeners();
+  });
+
   /// Opens another pack. Emotes picked but not saved yet come along, so they
   /// can go in any pack. Ones removed but not saved are back.
   void openPack(String id) => _onceSaved(() {
