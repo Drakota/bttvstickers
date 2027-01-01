@@ -26,7 +26,7 @@ class JsonFile {
     return _readSaved();
   }
 
-  Future<Map<String, dynamic>> _readSaved() async {
+  Future<Map<String, dynamic>?> _readSaved() async {
     final file = await _file;
     if (!await file.exists()) return null;
     try {
@@ -47,7 +47,7 @@ class JsonFile {
 
   /// Saves [changes] over the values already in the file, keeping the others.
   Future<void> update(Map<String, dynamic> changes) => _afterLastWrite(
-    () async => _replace(jsonEncode({...await _readSaved(), ...changes})),
+    () async => _replace(jsonEncode({...?await _readSaved(), ...changes})),
   );
 
   Future<void> _afterLastWrite(Future<void> Function() save) {

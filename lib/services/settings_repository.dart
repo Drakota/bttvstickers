@@ -37,7 +37,7 @@ class FileSettingsRepository implements SettingsRepository {
 
   @override
   Future<bool> loadPauseAnimations() async =>
-      (await _file.read())['pauseAnimations'] == true;
+      (await _file.read())?['pauseAnimations'] == true;
 
   @override
   Future<void> savePauseAnimations(bool pause) =>
