@@ -57,10 +57,13 @@ class StickerInputMethod : InputMethodService() {
     // Only touched on the main thread.
     private val pendingSends = mutableListOf<PendingSend>()
     private var session = 0
+    private var packs = emptyList<Pack>()
     private val lastPack by lazy { LastPack(this) }
+    private val recentEmotes by lazy { RecentEmotes(this) }
 
     private var emoteList: EmoteGridView? = null
-    private var emptyPack: View? = null
+    private var emptyPack: EmptyPackView? = null
+    private var recentButton: View? = null
     private var packChips: PackChipsView? = null
     private var packAdapter: PackAdapter? = null
     private var packReader: PackReader? = null
@@ -81,6 +84,7 @@ class StickerInputMethod : InputMethodService() {
         val inputConnection = currentInputConnection ?: return
         val textBefore = inputConnection.getTextBeforeCursor(1, 0)
         inputConnection.commitText(emoteText(emote.code, textBefore), 1)
+        recentEmotes.add(emote)
     }
 
     private fun commitImage(emote: Emote, sticker: Sticker) {
@@ -107,8 +111,10 @@ class StickerInputMethod : InputMethodService() {
             )
         }
         val sent = InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
-        // Some fields declare image types but still refuse the image.
-        if (!sent) {
+        if (sent) {
+            recentEmotes.add(emote)
+        } else {
+            // Some fields declare image types but still refuse the image.
             if (sticker.mimeType == WhatsAppSticker.MIME_TYPE) {
                 reportHandledError(
                     IllegalStateException("The field refused the sticker"),
@@ -210,21 +216,26 @@ class StickerInputMethod : InputMethodService() {
     private fun showPacks(adapter: PackAdapter, packs: List<Pack>) {
         // The view may have been replaced while the packs were read.
         if (adapter !== packAdapter) return
-        val pack = packToShow(packs, lastPack.id)
-        packChips?.show(packs, pack)
-        packChips?.onPackSelected = { selected ->
-            lastPack.id = selected.id
-            packChips?.show(packs, selected)
-            showEmotes(adapter, selected.emotes)
-            // Each pack starts at the top
-            emoteList?.setSelection(0)
-        }
-        showEmotes(adapter, pack.emotes)
+        this.packs = packs
+        showPack(packToShow(packs + recentPack(packs, recentEmotes.imageUrls), lastPack.id))
     }
 
-    private fun showEmotes(adapter: PackAdapter, emotes: List<Emote>) {
-        adapter.updateEmotes(emotes)
-        val isEmpty = emotes.isEmpty()
+    private fun openPack(pack: Pack) {
+        lastPack.id = pack.id
+        showPack(pack)
+        // Each pack starts at the top
+        emoteList?.setSelection(0)
+    }
+
+    private fun openRecent() = openPack(recentPack(packs, recentEmotes.imageUrls))
+
+    private fun showPack(pack: Pack) {
+        val isRecent = pack.id == RECENT_ID
+        recentButton?.isSelected = isRecent
+        packChips?.show(packs, pack)
+        packAdapter?.updateEmotes(pack.emotes)
+        val isEmpty = pack.emotes.isEmpty()
+        emptyPack?.setHint(if (isRecent) R.string.empty_recent_hint else R.string.empty_pack_hint)
         emoteList?.visibility = if (isEmpty) View.GONE else View.VISIBLE
         emptyPack?.visibility = if (isEmpty) View.VISIBLE else View.GONE
     }
@@ -262,6 +273,8 @@ class StickerInputMethod : InputMethodService() {
         super.onStartInputView(info, restarting)
         // The theme may have been changed in the app since the view was built.
         if (wantsDark() != viewIsDark) setInputView(onCreateInputView())
+        // Only when the keyboard opens, so the emotes don't move while someone taps them.
+        if (!restarting && lastPack.id == RECENT_ID && packs.isNotEmpty()) openRecent()
         loadPack()
     }
 
@@ -284,7 +297,10 @@ class StickerInputMethod : InputMethodService() {
         list.adapter = adapter
         emoteList = list
         emptyPack = root.findViewById(R.id.EmptyPack)
-        packChips = root.findViewById(R.id.PackChips)
+        packChips = root.findViewById<PackChipsView>(R.id.PackChips).also { it.onPackSelected = this::openPack }
+        recentButton = root.findViewById<View>(R.id.RecentBtn).also { button ->
+            button.setOnClickListener { openRecent() }
+        }
         packAdapter = adapter
         showSlowSends()
         viewIsDark = dark

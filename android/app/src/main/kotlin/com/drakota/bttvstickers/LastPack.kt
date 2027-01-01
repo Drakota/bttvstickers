@@ -2,12 +2,12 @@ package com.drakota.bttvstickers
 
 import android.content.Context
 
-private const val PREFERENCES_NAME = "keyboard"
+const val KEYBOARD_PREFERENCES = "keyboard"
 private const val LAST_PACK_KEY = "last_pack"
 
-/** Remembers the pack that was last used in the keyboard. */
+/** Remembers the pack that was last used in the keyboard, or [RECENT_ID] for the recent emotes. */
 class LastPack(context: Context) {
-    private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences(KEYBOARD_PREFERENCES, Context.MODE_PRIVATE)
 
     var id: String?
         get() = preferences.getString(LAST_PACK_KEY, null)
