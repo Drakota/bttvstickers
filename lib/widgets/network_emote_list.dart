@@ -21,10 +21,16 @@ class NetworkEmoteList extends StatefulWidget {
   createPager;
   final bool showProvider;
 
+  /// Scrolls with the emotes, above them.
+  final Widget? top;
+  final void Function(List<Emote> emotes)? onFetched;
+
   const NetworkEmoteList({
     super.key,
     required this.createPager,
     this.showProvider = false,
+    this.top,
+    this.onFetched,
   });
 
   @override
@@ -64,6 +70,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
       final emotes = await _pager.fetchNext();
       if (!mounted) return;
       setState(() => _emotes.addAll(emotes));
+      widget.onFetched?.call(emotes);
     } catch (error, stack) {
       _report(error, stack);
       if (mounted) setState(() => _error = error);
@@ -109,6 +116,7 @@ class _NetworkEmoteListState extends State<NetworkEmoteList> {
     return CustomScrollView(
       controller: _scrollController,
       slivers: sheetSlivers(context, [
+        if (widget.top case final top?) SliverToBoxAdapter(child: top),
         EmoteGrid(
           emotes: _emotes,
           bottomPadding: kDefaultPadding,

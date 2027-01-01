@@ -106,6 +106,14 @@ void main() {
     expect(repository.saved.map((e) => e.code), ["emote1", "ffz1"]);
   });
 
+  test('Selecting all skips the emotes that are already there', () async {
+    final pack = await _loadPack(MemoryPackRepository([_emote("1")]));
+    pack.toggleSelection(_emote("2"));
+    pack.selectAll([_emote("1"), _emote("2"), _emote("3")]);
+    expect(pack.added.map((emote) => emote.id), ["1"]);
+    expect(pack.selected.map((emote) => emote.id), ["2", "3"]);
+  });
+
   test('A failed clear keeps the pack', () async {
     final repository = MemoryPackRepository([_emote("1")])..failSaves = true;
     final pack = await _loadPack(repository);

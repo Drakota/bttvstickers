@@ -33,6 +33,19 @@ const kSevenTvCdnUrl = "https://cdn.7tv.app/emote";
 
 // InfiniteScrollView constants
 const kItemLimit = 50;
+// As many as a channel holds. 7TV counts its pages without the removed emotes
+// that still take up room in them, so a set on several pages can lose its end.
+const kEmoteSetPageSize = 1000;
+
+// Streamer constants
+const kStreamerSearchLimit = 5;
+// Bigger sets are picked from one emote at a time
+const kSelectAllLimit = 100;
+const kStreamerAvatarRadius = 14.0;
+const kStreamerNameFontSize = 17.0;
+const kStreamerHeaderSpacing = 8.0;
+const kStreamerRowPadding = EdgeInsets.only(bottom: kDefaultPadding);
+const kStreamerChipMaxWidth = 200.0;
 
 // Data persistance constants
 const kSettingsFileName = "settings";

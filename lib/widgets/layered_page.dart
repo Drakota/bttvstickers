@@ -3,16 +3,20 @@ import 'package:flutter/services.dart';
 import 'package:bttvstickers/constants.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Fixed logo header in the background; lists built with [sheetSlivers]
+// Fixed header in the background; lists built with [sheetSlivers]
 // scroll their rounded card over it
 class LayeredPage extends StatefulWidget {
   final Widget child;
-  final void Function() onSettingsPressed;
+  final Widget header;
+
+  /// At the end of the header.
+  final Widget? button;
 
   const LayeredPage({
     super.key,
     required this.child,
-    required this.onSettingsPressed,
+    required this.header,
+    this.button,
   });
 
   @override
@@ -59,13 +63,7 @@ class _LayeredPageState extends State<LayeredPage> {
               left: 0,
               right: 0,
               height: kLayerHeaderHeight,
-              child: Center(
-                child: Image.asset(
-                  "assets/icons/logo.png",
-                  width: kLayerLogoSize,
-                  height: kLayerLogoSize,
-                ),
-              ),
+              child: Center(child: widget.header),
             ),
             Positioned.fill(
               // Swapping or reloading a list changes its metrics without
@@ -79,33 +77,26 @@ class _LayeredPageState extends State<LayeredPage> {
                 ),
               ),
             ),
-            // Settings sits above the list so it can be tapped, clipped to
+            // The button sits above the list so it can be tapped, clipped to
             // the part of the header the card hasn't covered yet
-            ValueListenableBuilder(
-              valueListenable: _offset,
-              builder: (context, offset, child) => Positioned(
-                top: topInset,
-                right: kLayerButtonInset,
-                width: kLayerHeaderHeight,
-                height: kLayerHeaderHeight - offset,
-                child: child!,
-              ),
-              child: ClipRect(
-                child: OverflowBox(
-                  alignment: Alignment.topCenter,
-                  maxHeight: kLayerHeaderHeight,
-                  child: SizedBox(
-                    height: kLayerHeaderHeight,
-                    child: IconButton(
-                      tooltip: "Settings",
-                      iconSize: kDefaultIconSize,
-                      icon: const Icon(Icons.settings_rounded),
-                      onPressed: widget.onSettingsPressed,
-                    ),
+            if (widget.button case final button?)
+              ValueListenableBuilder(
+                valueListenable: _offset,
+                builder: (context, offset, child) => Positioned(
+                  top: topInset,
+                  right: kLayerButtonInset,
+                  width: kLayerHeaderHeight,
+                  height: kLayerHeaderHeight - offset,
+                  child: child!,
+                ),
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    maxHeight: kLayerHeaderHeight,
+                    child: SizedBox(height: kLayerHeaderHeight, child: button),
                   ),
                 ),
               ),
-            ),
             if (topInset > 0)
               Positioned(
                 top: 0,
@@ -119,6 +110,17 @@ class _LayeredPageState extends State<LayeredPage> {
       ),
     );
   }
+}
+
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key});
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    "assets/icons/logo.png",
+    width: kLayerLogoSize,
+    height: kLayerLogoSize,
+  );
 }
 
 const _sheetRadius = BorderRadius.vertical(top: Radius.circular(kLayerRadius));

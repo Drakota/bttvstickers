@@ -29,22 +29,8 @@ import 'package:provider/provider.dart';
 import 'fakes/memory_error_reporter.dart';
 import 'fakes/memory_pack_repository.dart';
 import 'fakes/memory_settings_repository.dart';
+import 'fakes/pending_http_overrides.dart';
 import 'fakes/provider_answers.dart';
-
-// Emote images never finish loading, so tests don't depend on the network
-class _PendingHttpClient extends Fake implements HttpClient {
-  @override
-  set autoUncompress(bool value) {}
-
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) =>
-      Completer<HttpClientRequest>().future;
-}
-
-class _PendingHttpOverrides extends HttpOverrides {
-  @override
-  HttpClient createHttpClient(SecurityContext? context) => _PendingHttpClient();
-}
 
 final _feed = jsonEncode([
   for (var i = 0; i < 100; i++)
@@ -61,6 +47,12 @@ final _searchResults = sevenTvAnswer([
 ]);
 
 http.Response _answer(http.Request request) => switch (request.url.host) {
+  "7tv.io" when request.body.contains("SearchStreamers") => streamersAnswer([
+    sevenTvUser(
+      name: "xQc",
+      sets: [(id: "1", name: "Emotes", kind: "NORMAL", count: 1)],
+    ),
+  ]),
   "7tv.io" => _searchResults,
   _ => http.Response(_feed, 200),
 };
@@ -164,7 +156,7 @@ double _settingsButtonHeight(WidgetTester tester) => tester
 void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
-    HttpOverrides.global = _PendingHttpOverrides();
+    HttpOverrides.global = PendingHttpOverrides();
   });
 
   for (final width in [320.0, 360.0, 390.0, 412.0, 430.0]) {
@@ -414,6 +406,22 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets('Search shows streamers above the emotes', (
+    WidgetTester tester,
+  ) async {
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await _tap(tester, find.byTooltip("Search"));
+      await tester.enterText(find.byType(TextField), "emote");
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester.getBottomLeft(find.text("xQc")).dy,
+        lessThan(tester.getTopLeft(find.byType(EmoteTile).first).dy),
+      );
+    });
+  });
 
   testWidgets('Short names can be searched', (WidgetTester tester) async {
     await _withFeed(() async {
