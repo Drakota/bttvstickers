@@ -1,6 +1,8 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
+import 'package:bttvstickers/services/emotes/bttv_feed.dart';
+import 'package:bttvstickers/services/emotes/emote_search.dart';
 import 'package:bttvstickers/widgets/added_emote_list.dart';
 import 'package:bttvstickers/widgets/floating_bar.dart';
 import 'package:bttvstickers/widgets/layered_page.dart';
@@ -27,12 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _onQueryChanged(String value) {
-    // BTTV only searches with 3 characters or more
-    if (value.length >= 3 || value.isEmpty) {
-      setState(() => query = value);
-    }
-  }
+  void _onQueryChanged(String value) => setState(() => query = value.trim());
 
   Widget _buildPage(Widget list) {
     return LayeredPage(
@@ -62,11 +59,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 _buildPage(
                   category == Category.added
                       ? const AddedEmoteList()
-                      : NetworkEmoteList(category: category),
+                      : NetworkEmoteList(
+                          key: ValueKey(category),
+                          createPager: (_) => BttvFeed(category),
+                        ),
                 ),
                 if (searching)
                   _buildPage(
-                    NetworkEmoteList(category: Category.shared, query: query),
+                    NetworkEmoteList(
+                      key: ValueKey(query),
+                      showProvider: true,
+                      createPager: (onFailure) => EmoteSearch(
+                        query: query,
+                        onProviderFailed: onFailure,
+                      ),
+                    ),
                   ),
               ],
             ),

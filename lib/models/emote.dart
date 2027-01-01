@@ -8,7 +8,6 @@ typedef EmoteKey = (EmoteProvider provider, String id);
 class Emote implements JsonSerializable {
   final EmoteProvider provider;
   final String id;
-  final String? paginationId;
   final String code;
   final String imageType;
   final String imageUrl;
@@ -17,7 +16,6 @@ class Emote implements JsonSerializable {
     this.provider = EmoteProvider.bttv,
     required this.id,
     required this.code,
-    this.paginationId,
     required this.imageType,
     required this.imageUrl,
   });
@@ -33,7 +31,6 @@ class Emote implements JsonSerializable {
     return Emote(
       provider: provider,
       id: json['id'] as String,
-      paginationId: json['paginationId'] as String?,
       code: json['code'] as String,
       imageType: json['imageType'] as String,
       // BTTV's API doesn't give the link

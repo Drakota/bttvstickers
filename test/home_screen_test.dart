@@ -11,12 +11,14 @@ import 'package:bttvstickers/screens/home_screen.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
 import 'package:bttvstickers/screens/tutorial_screen.dart';
 import 'package:bttvstickers/services/error_reporter.dart';
-import 'package:bttvstickers/services/fetch_emotes.dart';
+import 'package:bttvstickers/services/emotes/fetch_json.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
+import 'package:bttvstickers/widgets/emote_details.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
 import 'package:bttvstickers/widgets/floating_bar.dart';
 import 'package:bttvstickers/widgets/network_card.dart';
+import 'package:bttvstickers/widgets/provider_mark.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,6 +29,7 @@ import 'package:provider/provider.dart';
 import 'fakes/memory_error_reporter.dart';
 import 'fakes/memory_pack_repository.dart';
 import 'fakes/memory_settings_repository.dart';
+import 'fakes/provider_answers.dart';
 
 // Emote images never finish loading, so tests don't depend on the network
 class _PendingHttpClient extends Fake implements HttpClient {
@@ -50,6 +53,17 @@ final _feed = jsonEncode([
       "emote": {"id": "$i", "code": "emote$i", "imageType": "png"},
     },
 ]);
+
+const _sevenTvPath = "/v4/gql";
+
+final _searchResults = sevenTvAnswer([
+  for (var i = 0; i < 100; i++) (id: "$i", name: "emote$i", animated: false),
+]);
+
+http.Response _answer(http.Request request) => switch (request.url.host) {
+  "7tv.io" => _searchResults,
+  _ => http.Response(_feed, 200),
+};
 
 void _setScreenSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -98,7 +112,7 @@ Future<void> _withFeed(
   body,
   () => MockClient((request) async {
     onRequest?.call(request);
-    return http.Response(_feed, 200);
+    return _answer(request);
   }),
 );
 
@@ -301,7 +315,7 @@ void main() {
     testWidgets(
       'Clearing search ignores its pending response, status: $status',
       (WidgetTester tester) async {
-        await _withPendingRequest("/search", (response) async {
+        await _withPendingRequest(_sevenTvPath, (response) async {
           await _pumpApp(tester);
           await _tap(tester, find.byTooltip("Search"));
           await tester.enterText(find.byType(TextField), "emote");
@@ -379,7 +393,7 @@ void main() {
   testWidgets('Clearing a failed search removes its error', (
     WidgetTester tester,
   ) async {
-    await _withPendingRequest("/search", (response) async {
+    await _withPendingRequest(_sevenTvPath, (response) async {
       await _pumpApp(tester);
       await _tap(tester, find.byTooltip("Search"));
       await tester.enterText(find.byType(TextField), "emote");
@@ -393,6 +407,70 @@ void main() {
       expect(find.byType(ErrorCard), findsNothing);
     });
   });
+
+  Future<void> search(WidgetTester tester, String query) async {
+    await _tap(tester, find.byTooltip("Search"));
+    await tester.enterText(find.byType(TextField), query);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('Short names can be searched', (WidgetTester tester) async {
+    await _withFeed(() async {
+      await _pumpApp(tester);
+      await search(tester, "EZ");
+      expect(find.byType(EmoteTile), findsWidgets);
+    });
+  });
+
+  for (final size in [
+    const Size(320, 640),
+    const Size(412, 800),
+    const Size(800, 360),
+  ]) {
+    testWidgets('Search shows where emotes come from at $size', (
+      WidgetTester tester,
+    ) async {
+      _setScreenSize(tester, size);
+      await http.runWithClient(
+        () async {
+          await _pumpApp(tester);
+          await search(tester, "sad");
+          expect(find.byType(EmoteTile), findsNWidgets(2));
+          expect(find.byType(ProviderMark), findsNWidgets(2));
+          expect(tester.takeException(), isNull);
+
+          await tester.longPress(find.text("peepoSad"));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          final details = find.byType(EmoteDetails);
+          expect(
+            find.descendant(of: details, matching: find.text("From 7TV")),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          expect(await tester.binding.handlePopRoute(), isTrue);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(details, findsNothing);
+
+          // BTTV's own lists don't need it
+          await _tap(tester, find.byTooltip("Close search"));
+          expect(find.byType(EmoteTile), findsWidgets);
+          expect(find.byType(ProviderMark), findsNothing);
+        },
+        () => MockClient(
+          (request) async => switch (request.url.host) {
+            "7tv.io" => sevenTvAnswer([
+              (id: "1", name: "peepoSad", animated: false),
+              (id: "2", name: "PepeHands", animated: false),
+            ]),
+            _ => http.Response(_feed, 200),
+          },
+        ),
+      );
+    });
+  }
 
   testWidgets('Switching feeds ignores the pending response of the old one', (
     WidgetTester tester,

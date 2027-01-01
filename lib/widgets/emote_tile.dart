@@ -1,5 +1,6 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/widgets/provider_mark.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:transparent_image/transparent_image.dart';
 
@@ -7,14 +8,18 @@ class EmoteTile extends StatefulWidget {
   final Emote emote;
   final bool selected;
   final bool added;
+  final bool showProvider;
   final void Function() onTap;
+  final void Function()? onLongPress;
 
   const EmoteTile({
     super.key,
     required this.emote,
     this.selected = false,
     this.added = false,
+    this.showProvider = false,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -60,6 +65,7 @@ class _EmoteTileState extends State<EmoteTile> {
           child: InkWell(
             borderRadius: radius,
             onTap: widget.onTap,
+            onLongPress: widget.onLongPress,
             onHighlightChanged: (value) => setState(() => _pressed = value),
             child: Stack(
               children: [
@@ -71,12 +77,27 @@ class _EmoteTileState extends State<EmoteTile> {
                       children: [
                         // Narrow screens don't have room for the full height
                         Flexible(
-                          child: FadeInImage.memoryNetwork(
-                            fadeInDuration: kEmoteTileFadeInTime,
-                            image: widget.emote.imageUrl,
-                            placeholder: kTransparentImage,
-                            height: kEmoteTileImageHeight,
-                            width: kEmoteTileImageWidth,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              FadeInImage.memoryNetwork(
+                                fadeInDuration: kEmoteTileFadeInTime,
+                                image: widget.emote.imageUrl,
+                                placeholder: kTransparentImage,
+                                height: kEmoteTileImageHeight,
+                                width: kEmoteTileImageWidth,
+                              ),
+                              if (widget.showProvider)
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: ProviderMark(
+                                    provider: widget.emote.provider,
+                                  ),
+                                ),
+                              // Spreads the corners out to the tile's
+                              const SizedBox(width: double.infinity),
+                            ],
                           ),
                         ),
                         const SizedBox(height: kEmoteTileImageSubtitleSpacing),
