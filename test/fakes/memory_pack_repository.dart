@@ -1,21 +1,26 @@
 import 'dart:io';
 
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/models/saved_pack.dart';
 import 'package:bttvstickers/services/pack_repository.dart';
 
-/// Keeps the pack in memory, so tests never touch the disk.
+/// Keeps the packs in memory, so tests never touch the disk.
 class MemoryPackRepository implements PackRepository {
-  MemoryPackRepository([List<Emote> saved = const []]) : saved = List.of(saved);
+  /// Starts with a single pack holding [emotes].
+  MemoryPackRepository([List<Emote> emotes = const []])
+    : packs = [SavedPack.first(emotes)];
 
-  List<Emote> saved;
+  List<SavedPack> packs;
   bool failSaves = false;
 
-  @override
-  Future<List<Emote>> load() async => List.of(saved);
+  List<Emote> get saved => packs.first.emotes;
 
   @override
-  Future<void> save(Iterable<Emote> emotes) async {
+  Future<List<SavedPack>> load() async => packs;
+
+  @override
+  Future<void> save(List<SavedPack> packs) async {
     if (failSaves) throw const FileSystemException("disk full");
-    saved = List.of(emotes);
+    this.packs = packs;
   }
 }

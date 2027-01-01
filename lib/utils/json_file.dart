@@ -19,12 +19,12 @@ class JsonFile {
   Future<File> get _file async =>
       File('${(await directory()).path}/$_name.json');
 
-  /// Empty when the file is missing or isn't a JSON object, so a damaged file
-  /// doesn't keep the app from starting.
-  Future<Map<String, dynamic>> read() async {
+  /// Null when the file was never saved. Empty when it isn't a JSON object, so
+  /// a damaged file doesn't keep the app from starting.
+  Future<Map<String, dynamic>?> read() async {
     await _lastWrite;
     final file = await _file;
-    if (!await file.exists()) return {};
+    if (!await file.exists()) return null;
     try {
       final json = jsonDecode(await file.readAsString());
       if (json is Map<String, dynamic>) return json;

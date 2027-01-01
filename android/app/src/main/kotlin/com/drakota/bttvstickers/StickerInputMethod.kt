@@ -195,8 +195,8 @@ class StickerInputMethod : InputMethodService() {
         val adapter = packAdapter ?: return
         worker.execute {
             try {
-                val emotes = reader.readIfChanged() ?: return@execute
-                mainHandler.post { showEmotes(adapter, emotes) }
+                val packs = reader.readIfChanged() ?: return@execute
+                mainHandler.post { showEmotes(adapter, packs.first().emotes) }
             } catch (e: IOException) {
                 Log.w(TAG, "Couldn't read the pack", e)
             } catch (e: JSONException) {

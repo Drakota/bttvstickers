@@ -17,8 +17,5 @@ data class Emote(
                 imageUrl = json.string("imageUrl") ?: return null,
             )
         }
-
-        // Android's getString would turn a number or an object into text
-        private fun JSONObject.string(key: String): String? = opt(key) as? String
     }
 }

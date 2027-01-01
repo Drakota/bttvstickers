@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/models/emote_provider.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -86,6 +87,22 @@ void main() {
     await pack.load();
     expect(notified, isTrue);
     expect(pack.added.map((e) => e.id), ["1"]);
+  });
+
+  test('Emotes of two providers can share an id', () async {
+    final repository = MemoryPackRepository([_emote("1")]);
+    final pack = await _loadPack(repository);
+    final ffz = Emote(
+      provider: EmoteProvider.ffz,
+      id: "1",
+      code: "ffz1",
+      imageType: "png",
+      imageUrl: "https://example.com/1",
+    );
+    expect(pack.isEmoteAdded(ffz), isFalse);
+    pack.toggleSelection(ffz);
+    await pack.seal();
+    expect(repository.saved.map((e) => e.code), ["emote1", "ffz1"]);
   });
 
   test('A failed clear keeps the pack', () async {
