@@ -35,6 +35,7 @@ const kPackFileName = "pack";
 // The keyboard uses the same id for packs saved up to 2.2.0
 const kFirstPackId = "first";
 const kFirstPackName = "Your pack";
+const kPackNameMaxLength = 30;
 
 // Settings constants
 const kStoreListingUrl =
@@ -148,6 +149,10 @@ const kErrorCardTextSpacing = 10.0;
 
 // NetworkCard constants
 const kNetworkCardImageWidth = 50.0;
+
+// PackTabs constants
+const kPackTabsHeight = 48.0;
+const kPackTabMaxWidth = 180.0;
 
 // EmptyPack constants
 const kEmptyPackImageWidth = 220.0;

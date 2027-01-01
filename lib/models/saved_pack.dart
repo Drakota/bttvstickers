@@ -2,6 +2,7 @@ import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/json_serializable.dart';
 import 'package:bttvstickers/utils/read_json_list.dart';
+import 'package:uuid/uuid.dart';
 
 /// A pack as it is saved, without the changes still being made to it.
 class SavedPack implements JsonSerializable {
@@ -12,6 +13,9 @@ class SavedPack implements JsonSerializable {
   const SavedPack.first([this.emotes = const []])
     : id = kFirstPackId,
       name = kFirstPackName;
+
+  factory SavedPack.create(String name) =>
+      SavedPack(id: const Uuid().v4(), name: name, emotes: const []);
 
   factory SavedPack.fromJson(Map<String, dynamic> json) => SavedPack(
     id: json['id'] as String,
@@ -26,6 +30,9 @@ class SavedPack implements JsonSerializable {
 
   SavedPack withEmotes(Iterable<Emote> emotes) =>
       SavedPack(id: id, name: name, emotes: [...emotes]);
+
+  SavedPack withName(String name) =>
+      SavedPack(id: id, name: name, emotes: emotes);
 
   @override
   Map<String, dynamic> toJson() => {

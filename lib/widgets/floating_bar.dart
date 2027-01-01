@@ -2,7 +2,9 @@ import 'dart:ui';
 
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/category.dart';
+import 'package:bttvstickers/widgets/chip_row.dart';
 import 'package:bttvstickers/widgets/clearable_textfield.dart';
+import 'package:bttvstickers/widgets/selectable_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FloatingBar extends StatelessWidget {
@@ -87,56 +89,16 @@ class FloatingBar extends StatelessWidget {
           onPressed: () => onSearchToggled(true),
         ),
         Expanded(
-          child: ShaderMask(
-            shaderCallback: (rect) => const LinearGradient(
-              colors: [
-                Colors.transparent,
-                Colors.black,
-                Colors.black,
-                Colors.transparent,
-              ],
-              stops: [0.0, 0.03, 0.93, 1.0],
-            ).createShader(rect),
-            blendMode: BlendMode.dstIn,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              padding: kFloatingBarChipListPadding,
-              child: Row(
-                children: [
-                  for (final feed in kFeedCategories)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        right: kFloatingBarChipSpacing,
-                      ),
-                      child: ChoiceChip(
-                        label: Text(kCategoryLabels[feed]!),
-                        selected: category == feed,
-                        showCheckmark: false,
-                        selectedColor: colorScheme.secondary,
-                        backgroundColor: Colors.transparent,
-                        padding: const EdgeInsets.all(kFloatingBarChipPadding),
-                        labelStyle: TextStyle(
-                          fontSize: kFloatingBarChipFontSize,
-                          fontWeight: FontWeight.w600,
-                          color: category == feed
-                              ? colorScheme.onSecondary
-                              : colorScheme.onSurfaceVariant,
-                        ),
-                        side: BorderSide(
-                          color: category == feed
-                              ? colorScheme.secondary
-                              : colorScheme.outline.withValues(
-                                  alpha: kFloatingBarChipBorderOpacity,
-                                ),
-                        ),
-                        shape: const StadiumBorder(),
-                        onSelected: (_) => onCategoryChanged(feed),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          child: ChipRow(
+            padding: kFloatingBarChipListPadding,
+            children: [
+              for (final feed in kFeedCategories)
+                SelectableChip(
+                  label: kCategoryLabels[feed]!,
+                  selected: category == feed,
+                  onSelected: () => onCategoryChanged(feed),
+                ),
+            ],
           ),
         ),
         IconButton(

@@ -6,6 +6,10 @@
     <color name="keyboard_bar_border">#14000000</color>
     <color name="keyboard_icon">#FF464649</color>
     <color name="keyboard_ripple">#1F000000</color>
+    <!-- The app's accent, as on its own chips -->
+    <color name="keyboard_chip_selected">#FF4FDDE8</color>
+    <color name="keyboard_chip_selected_text">#FF000000</color>
+    <color name="keyboard_chip_border">#80CBCBD0</color>
     <color name="keyboard_tile">#FFE5E5E5</color>
     <color name="keyboard_tile_border">#40CBCBD0</color>
     <color name="keyboard_empty_image">#12000000</color>

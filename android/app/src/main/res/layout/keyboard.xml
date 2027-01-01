@@ -53,10 +53,15 @@
                 android:contentDescription="@string/keyboard_switch"
                 android:src="@drawable/ic_baseline_keyboard_24" />
 
-            <Space
+            <com.drakota.bttvstickers.PackChipsView
+                android:id="@+id/PackChips"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:fadingEdgeLength="@dimen/keyboard_gap"
+                android:overScrollMode="never"
+                android:requiresFadingEdge="horizontal"
+                android:scrollbars="none" />
 
             <ImageButton
                 android:id="@+id/EditPackBtn"
