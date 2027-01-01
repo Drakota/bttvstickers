@@ -16,6 +16,8 @@ class Emote implements JsonSerializable {
     required this.imageUrl,
   });
 
+  bool get isAnimated => imageType == 'gif';
+
   factory Emote.fromJson(Map<String, dynamic> json) {
     return Emote(
       id: json['id'] as String,

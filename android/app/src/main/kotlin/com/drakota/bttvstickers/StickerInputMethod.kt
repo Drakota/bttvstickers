@@ -62,7 +62,7 @@ class StickerInputMethod : InputMethodService() {
     private var emptyPack: View? = null
     private var packAdapter: PackAdapter? = null
     private var packReader: PackReader? = null
-    private var viewIsDark: Boolean? = null
+    private var viewLook: KeyboardLook? = null
 
     private fun mimeTypeOf(emote: Emote) = "image/" + emote.imageType
 
@@ -216,11 +216,10 @@ class StickerInputMethod : InputMethodService() {
 
     // settings.json is a few bytes, and reading it before the view is built avoids
     // showing the keyboard in the wrong colors first.
-    private fun wantsDark(): Boolean {
-        val theme = ThemeSetting.read(File(String.format(SETTINGS_PATH_PATTERN, applicationInfo.dataDir)))
+    private fun wantedLook(): KeyboardLook {
         val systemIsDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        return theme.isDark(systemIsDark)
+        return KeyboardLook.read(File(String.format(SETTINGS_PATH_PATTERN, applicationInfo.dataDir)), systemIsDark)
     }
 
     private fun themedContext(dark: Boolean): Context {
@@ -245,15 +244,15 @@ class StickerInputMethod : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        // The theme may have been changed in the app since the view was built.
-        if (wantsDark() != viewIsDark) setInputView(onCreateInputView())
+        // The settings may have been changed in the app since the view was built.
+        if (wantedLook() != viewLook) setInputView(onCreateInputView())
         loadPack()
     }
 
     override fun onCreateInputView(): View {
         val imeManager: InputMethodManager = applicationContext.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        val dark = wantsDark()
-        val context = themedContext(dark)
+        val look = wantedLook()
+        val context = themedContext(look.isDark)
         val root: View = LayoutInflater.from(context).inflate(R.layout.keyboard, null)
         root.padForSystemBars()
 
@@ -264,14 +263,14 @@ class StickerInputMethod : InputMethodService() {
         root.findViewById<ImageButton>(R.id.EditPackBtn).setOnClickListener { openApp() }
         root.findViewById<ImageButton>(R.id.BackspaceBtn).setOnClickListener { backspace() }
 
-        val adapter = PackAdapter(context, emptyList(), this::sendEmote)
+        val adapter = PackAdapter(context, emptyList(), look.pauseAnimations, this::sendEmote)
         val list: EmoteGridView = root.findViewById(R.id.EmoteList)
         list.adapter = adapter
         emoteList = list
         emptyPack = root.findViewById(R.id.EmptyPack)
         packAdapter = adapter
         showSlowSends()
-        viewIsDark = dark
+        viewLook = look
         // A fresh reader, so the new view gets filled even if pack.json didn't change.
         packReader = PackReader(File(String.format(PACK_PATH_PATTERN, applicationInfo.dataDir)))
         return root

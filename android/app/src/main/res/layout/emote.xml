@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/emote_tile"
+    android:clipToPadding="false"
     android:clickable="true"
     android:focusable="true"
     android:foreground="@drawable/emote_tile_ripple"
@@ -17,6 +18,18 @@
         android:scaleType="fitCenter"
         app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/EmoteAnimatedBadge"
+        android:layout_width="@dimen/emote_badge_size"
+        android:layout_height="@dimen/emote_badge_size"
+        android:importantForAccessibility="no"
+        android:src="@drawable/emote_animated_badge"
+        android:translationX="@dimen/emote_badge_offset"
+        android:translationY="@dimen/emote_badge_offset"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
