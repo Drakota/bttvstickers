@@ -1,5 +1,5 @@
 import 'package:bttvstickers/constants.dart';
-import 'package:bttvstickers/screens/tutorial_screen.dart';
+import 'package:bttvstickers/screens/setup_screen.dart';
 import 'package:bttvstickers/widgets/clear_pack_tile.dart';
 import 'package:bttvstickers/widgets/settings_header.dart';
 import 'package:bttvstickers/widgets/settings_tile.dart';
@@ -133,10 +133,10 @@ class _SettingsCard extends StatelessWidget {
                   SettingsGroup(
                     children: [
                       SettingsRow(
-                        icon: Icons.help_outline,
-                        title: "Tutorial",
+                        icon: Icons.keyboard_outlined,
+                        title: "Set up the keyboard",
                         onTap: () =>
-                            Navigator.push(context, TutorialScreen.route()),
+                            Navigator.push(context, SetupScreen.route()),
                       ),
                       SettingsRow(
                         icon: Icons.star_outline_rounded,

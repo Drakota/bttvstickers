@@ -8,9 +8,10 @@ import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/screens/home_screen.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
-import 'package:bttvstickers/screens/tutorial_screen.dart';
+import 'package:bttvstickers/screens/setup_screen.dart';
 import 'package:bttvstickers/services/error_reporter.dart';
 import 'package:bttvstickers/services/fetch_emotes.dart';
+import 'package:bttvstickers/services/keyboard_setup.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
 import 'package:bttvstickers/widgets/error_card.dart';
@@ -24,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'fakes/memory_error_reporter.dart';
+import 'fakes/memory_keyboard_setup.dart';
 import 'fakes/memory_pack_repository.dart';
 import 'fakes/memory_settings_repository.dart';
 
@@ -78,6 +80,7 @@ Future<void> _pumpApp(
         Provider<ErrorReporter>.value(
           value: errorReporter ?? MemoryErrorReporter(),
         ),
+        Provider<KeyboardSetup>(create: (context) => MemoryKeyboardSetup()),
         ChangeNotifierProvider(
           create: (context) => Settings(MemorySettingsRepository()),
         ),
@@ -514,7 +517,7 @@ void main() {
       await _tap(tester, find.byTooltip("Search"));
       await _tap(tester, find.byTooltip("Close search"));
       await _tap(tester, find.byTooltip("Settings"));
-      await _tap(tester, find.text("Tutorial"));
+      await _tap(tester, find.text("Set up the keyboard"));
       await _tap(tester, find.byTooltip("Close"));
       await _tap(tester, find.byTooltip("Back"));
       await tester.pumpWidget(const SizedBox());
@@ -548,13 +551,13 @@ void main() {
       expect(routeName(SettingsScreen), "/settings");
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      await _tap(tester, find.text("Tutorial"));
-      expect(routeName(TutorialScreen), "/tutorial");
+      await _tap(tester, find.text("Set up the keyboard"));
+      expect(routeName(SetupScreen), "/setup");
 
       expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(TutorialScreen), findsNothing);
+      expect(find.byType(SetupScreen), findsNothing);
       expect(find.byType(SettingsScreen), findsOneWidget);
 
       expect(await tester.binding.handlePopRoute(), isTrue);

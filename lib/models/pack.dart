@@ -1,5 +1,6 @@
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/saved_pack.dart';
+import 'package:bttvstickers/models/starter_pack.dart';
 import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,9 +53,12 @@ class Pack extends ChangeNotifier {
 
   /// Reads the saved packs, once, before the pack is shown.
   Future<void> load() async {
-    _packs = await _repository.load() ?? _packs;
+    final saved = await _repository.load();
+    _packs = saved ?? [starterPack()];
     _added = {for (final emote in _packs.first.emotes) emote.key: emote};
     notifyListeners();
+    // The keyboard only shows what is saved
+    if (saved == null) await _repository.save(_packs);
   }
 
   Future<void> seal() => _afterLastSave(() async {
