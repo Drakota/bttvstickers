@@ -5,8 +5,14 @@ import 'package:transparent_image/transparent_image.dart';
 class EmoteImage extends StatelessWidget {
   final String imageUrl;
   final bool paused;
+  final double size;
 
-  const EmoteImage({super.key, required this.imageUrl, required this.paused});
+  const EmoteImage({
+    super.key,
+    required this.imageUrl,
+    required this.paused,
+    this.size = kEmoteTileImageHeight,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +28,8 @@ class EmoteImage extends StatelessWidget {
         fadeInDuration: kEmoteTileFadeInTime,
         image: imageUrl,
         placeholder: kTransparentImage,
-        height: kEmoteTileImageHeight,
-        width: kEmoteTileImageWidth,
+        height: size,
+        width: size,
       ),
     );
   }

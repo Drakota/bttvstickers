@@ -1,7 +1,9 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/models/settings.dart';
+import 'package:bttvstickers/widgets/emote_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:transparent_image/transparent_image.dart';
+import 'package:provider/provider.dart';
 
 Future<void> showEmoteDetails(BuildContext context, Emote emote) =>
     showModalBottomSheet<void>(
@@ -24,12 +26,12 @@ class EmoteDetails extends StatelessWidget {
         padding: kEmoteDetailsPadding,
         child: Row(
           children: [
-            FadeInImage.memoryNetwork(
-              fadeInDuration: kEmoteTileFadeInTime,
-              image: emote.imageUrl,
-              placeholder: kTransparentImage,
-              height: kEmoteDetailsImageSize,
-              width: kEmoteDetailsImageSize,
+            EmoteImage(
+              imageUrl: emote.imageUrl,
+              paused: context.select<Settings, bool>(
+                (settings) => settings.pauseAnimations,
+              ),
+              size: kEmoteDetailsImageSize,
             ),
             const SizedBox(width: kEmoteDetailsSpacing),
             Expanded(

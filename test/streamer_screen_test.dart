@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/models/streamer.dart';
 import 'package:bttvstickers/screens/streamer_screen.dart';
 import 'package:bttvstickers/services/error_reporter.dart';
@@ -17,6 +18,7 @@ import 'package:provider/provider.dart';
 
 import 'fakes/memory_error_reporter.dart';
 import 'fakes/memory_pack_repository.dart';
+import 'fakes/memory_settings_repository.dart';
 import 'fakes/pending_http_overrides.dart';
 import 'fakes/provider_answers.dart';
 
@@ -56,6 +58,9 @@ Future<void> _pump(
         ),
         ChangeNotifierProvider(
           create: (_) => Pack(packRepository ?? MemoryPackRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => Settings(MemorySettingsRepository()),
         ),
       ],
       child: MaterialApp(theme: buildDarkTheme(), home: child),
