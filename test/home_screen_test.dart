@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:bttvstickers/main.dart';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/models/saved_pack.dart';
 import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/screens/home_screen.dart';
 import 'package:bttvstickers/screens/settings_screen.dart';
@@ -270,6 +271,29 @@ void main() {
       await Provider.of<Pack>(context, listen: false).clear();
       await tester.pump();
       expect(find.text("Seems empty here…"), findsOneWidget);
+    });
+  });
+
+  testWidgets('Another pack only lists its own and the picked emotes', (
+    WidgetTester tester,
+  ) async {
+    Emote emote(String id) =>
+        Emote.fromJson({"id": id, "code": "saved$id", "imageType": "png"});
+    final repository = MemoryPackRepository()
+      ..packs = [
+        SavedPack.first([emote("a"), emote("b")]),
+        SavedPack(id: "hype", name: "Hype", emotes: [emote("c")]),
+      ];
+    await _withFeed(() async {
+      await _pumpApp(tester, packRepository: repository);
+      await _tap(tester, find.text("emote0"));
+      await _tap(tester, find.byTooltip("Your pack"));
+      expect(_tiles(tester), hasLength(3));
+      await _tap(tester, find.text("Hype"));
+      expect(_tiles(tester).map((tile) => tile.emote.code), [
+        "savedc",
+        "emote0",
+      ]);
     });
   });
 

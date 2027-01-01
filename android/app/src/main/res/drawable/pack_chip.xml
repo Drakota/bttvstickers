@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Smaller than the area that can be tapped, which fills the bar -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/keyboard_ripple">
+    <item
+        android:bottom="@dimen/pack_chip_inset_vertical"
+        android:left="@dimen/pack_chip_inset_horizontal"
+        android:right="@dimen/pack_chip_inset_horizontal"
+        android:top="@dimen/pack_chip_inset_vertical">
+        <selector>
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/keyboard_chip_selected" />
+                    <corners android:radius="@dimen/keyboard_bar_radius" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@android:color/transparent" />
+                    <stroke android:width="@dimen/keyboard_border_width" android:color="@color/keyboard_chip_border" />
+                    <corners android:radius="@dimen/keyboard_bar_radius" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item
+        android:id="@android:id/mask"
+        android:bottom="@dimen/pack_chip_inset_vertical"
+        android:left="@dimen/pack_chip_inset_horizontal"
+        android:right="@dimen/pack_chip_inset_horizontal"
+        android:top="@dimen/pack_chip_inset_vertical">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white" />
+            <corners android:radius="@dimen/keyboard_bar_radius" />
+        </shape>
+    </item>
+</ripple>

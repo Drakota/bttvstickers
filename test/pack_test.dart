@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/emote_provider.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/models/saved_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes/memory_pack_repository.dart';
@@ -169,5 +170,123 @@ void main() {
     pack.toggleSelection(_emote("2"));
     await pack.seal();
     expect(repository.saved, hasLength(2));
+  });
+
+  group('With several packs', () {
+    late MemoryPackRepository repository;
+    late Pack pack;
+
+    List<String> names() => [for (final saved in repository.packs) saved.name];
+    List<String> ids(Iterable<Emote> emotes) => [for (final e in emotes) e.id];
+    List<String> savedIn(String id) =>
+        ids(repository.packs.firstWhere((saved) => saved.id == id).emotes);
+
+    setUp(() async {
+      repository = MemoryPackRepository()
+        ..packs = [
+          SavedPack.first([_emote("1"), _emote("2")]),
+          SavedPack(id: "hype", name: "Hype", emotes: [_emote("2")]),
+          const SavedPack(id: "sad", name: "Sad", emotes: []),
+        ];
+      pack = await _loadPack(repository);
+    });
+
+    test('The first pack is open at the start', () {
+      expect(pack.open.name, "Your pack");
+      expect(ids(pack.added), ["1", "2"]);
+    });
+
+    test('Saving and clearing only change the open pack', () async {
+      pack.openPack("hype");
+      pack.toggleSelection(_emote("3"));
+      await pack.seal();
+      expect(savedIn("hype"), ["2", "3"]);
+      expect(savedIn("first"), ["1", "2"]);
+      await pack.clear();
+      expect(savedIn("hype"), isEmpty);
+      expect(savedIn("first"), ["1", "2"]);
+      expect(pack.open.id, "hype");
+    });
+
+    test('Picked emotes come along to another pack', () {
+      pack.toggleSelection(_emote("1"));
+      pack.toggleSelection(_emote("3"));
+      expect(ids(pack.picked), ["3"]);
+
+      pack.openPack("hype");
+      expect(ids(pack.added), ["2"]);
+      expect(ids(pack.selected), ["3"]);
+
+      // The removed one wasn't saved, so it's back
+      pack.openPack("first");
+      expect(ids(pack.added), ["1", "2"]);
+      expect(ids(pack.selected), ["3"]);
+    });
+
+    test('Picked emotes can be saved to another pack', () async {
+      pack.toggleSelection(_emote("3"));
+      await pack.saveTo(pack.all[1]);
+      expect(savedIn("hype"), ["2", "3"]);
+      expect(savedIn("first"), ["1", "2"]);
+      expect(pack.open.id, "hype");
+      expect(pack.selected, isEmpty);
+      expect(pack.isEditing, isFalse);
+    });
+
+    test('A failed save to a new pack can be retried', () async {
+      pack.toggleSelection(_emote("3"));
+      final target = SavedPack.create("New");
+      repository.failSaves = true;
+      await expectLater(
+        pack.saveTo(target),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(pack.open.id, "first");
+      expect(ids(pack.selected), ["3"]);
+
+      repository.failSaves = false;
+      await pack.saveTo(target);
+      expect(names(), ["Your pack", "Hype", "Sad", "New"]);
+      expect(savedIn(target.id), ["3"]);
+      expect(pack.open.id, target.id);
+    });
+
+    test('Renaming and moving keep the changes being made', () async {
+      pack.toggleSelection(_emote("1"));
+      await pack.rename("first", "Best");
+      await pack.move("first", 2);
+      expect(names(), ["Hype", "Sad", "Best"]);
+      expect(pack.open.id, "first");
+      expect(ids(pack.selected), ["2"]);
+      await pack.seal();
+      expect(savedIn("first"), ["2"]);
+      await pack.move("first", 0);
+      expect(names(), ["Best", "Hype", "Sad"]);
+    });
+
+    test('Deleting the open pack opens the first one', () async {
+      pack.openPack("hype");
+      pack.toggleSelection(_emote("3"));
+      await pack.delete("hype");
+      expect(names(), ["Your pack", "Sad"]);
+      expect(pack.open.id, "first");
+      expect(ids(pack.selected), ["3"]);
+
+      await pack.delete("sad");
+      expect(pack.open.id, "first");
+      await pack.delete("first");
+      expect(names(), ["Your pack"]);
+    });
+
+    test('A pack opened during a save opens after it', () async {
+      pack.toggleSelection(_emote("3"));
+      final save = pack.seal();
+      pack.openPack("sad");
+      await save;
+      await pumpEventQueue();
+      expect(savedIn("first"), ["1", "2", "3"]);
+      expect(pack.open.id, "sad");
+      expect(pack.selected, isEmpty);
+    });
   });
 }

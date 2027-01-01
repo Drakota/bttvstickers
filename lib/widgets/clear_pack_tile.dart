@@ -1,41 +1,31 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/pack.dart';
 import 'package:bttvstickers/utils/save_with_feedback.dart';
+import 'package:bttvstickers/widgets/confirm_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ClearPackTile extends StatelessWidget {
   const ClearPackTile({super.key});
 
+  // The name only helps to tell packs apart
+  String _nameOf(Pack pack) =>
+      pack.all.length > 1 ? pack.open.name : "your pack";
+
   Future<void> _confirmClear(BuildContext context, Pack pack) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Clear your pack?"),
-        content: const Text(
-          "This removes every sticker from your pack. It can't be undone.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text("Cancel"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: const Text("Clear"),
-          ),
-        ],
-      ),
+    final name = _nameOf(pack);
+    final confirmed = await confirmRemoval(
+      context,
+      title: "Clear $name?",
+      content: "This removes every sticker from $name. It can't be undone.",
+      action: "Clear",
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     await saveWithFeedback(
       context,
       save: pack.clear,
       successMessage: "Pack cleared",
-      failureMessage: "Couldn't clear your pack",
+      failureMessage: "Couldn't clear $name",
     );
   }
 
@@ -63,10 +53,15 @@ class ClearPackTile extends StatelessWidget {
             children: [
               Icon(Icons.delete_outline, size: kDefaultIconSize, color: error),
               const SizedBox(width: kClearPackTileIconSpacing),
-              Text(
-                "Clear pack",
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(color: error),
+              Expanded(
+                child: Text(
+                  pack.all.length > 1
+                      ? "Clear ${pack.open.name}"
+                      : "Clear pack",
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(color: error),
+                ),
               ),
             ],
           ),
