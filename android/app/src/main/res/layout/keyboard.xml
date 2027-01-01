@@ -53,6 +53,14 @@
                 android:contentDescription="@string/keyboard_switch"
                 android:src="@drawable/ic_baseline_keyboard_24" />
 
+            <ImageButton
+                android:id="@+id/RecentBtn"
+                android:layout_width="@dimen/keyboard_button_size"
+                android:layout_height="@dimen/keyboard_button_size"
+                android:background="@drawable/pack_chip"
+                android:contentDescription="@string/keyboard_recent"
+                android:src="@drawable/ic_outline_schedule_24" />
+
             <com.drakota.bttvstickers.PackChipsView
                 android:id="@+id/PackChips"
                 android:layout_width="0dp"

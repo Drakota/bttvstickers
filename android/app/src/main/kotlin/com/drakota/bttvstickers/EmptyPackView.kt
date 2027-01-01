@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.StringRes
 
 class EmptyPackView(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     private val content: LinearLayout
@@ -17,6 +19,8 @@ class EmptyPackView(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         val padding = resources.getDimensionPixelSize(R.dimen.keyboard_gap)
         setPadding(padding, padding, padding, padding)
     }
+
+    fun setHint(@StringRes hint: Int) = findViewById<TextView>(R.id.EmptyPackHint).setText(hint)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
