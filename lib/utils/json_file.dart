@@ -23,6 +23,10 @@ class JsonFile {
   /// a damaged file doesn't keep the app from starting.
   Future<Map<String, dynamic>?> read() async {
     await _lastWrite;
+    return _readSaved();
+  }
+
+  Future<Map<String, dynamic>> _readSaved() async {
     final file = await _file;
     if (!await file.exists()) return null;
     try {
@@ -38,7 +42,16 @@ class JsonFile {
   /// Saves [json] as it is now, after any write still in progress.
   Future<void> write(Map<String, dynamic> json) {
     final contents = jsonEncode(json);
-    final write = _lastWrite.then((_) => _replace(contents));
+    return _afterLastWrite(() => _replace(contents));
+  }
+
+  /// Saves [changes] over the values already in the file, keeping the others.
+  Future<void> update(Map<String, dynamic> changes) => _afterLastWrite(
+    () async => _replace(jsonEncode({...await _readSaved(), ...changes})),
+  );
+
+  Future<void> _afterLastWrite(Future<void> Function() save) {
+    final write = _lastWrite.then((_) => save());
     // A failed write is the caller's to handle, and later writes still run
     _lastWrite = write.then<void>((_) {}, onError: (Object _) {});
     return write;

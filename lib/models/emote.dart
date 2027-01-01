@@ -22,6 +22,8 @@ class Emote implements JsonSerializable {
 
   EmoteKey get key => (provider, id);
 
+  bool get isAnimated => imageType == 'gif';
+
   /// Reads an emote from BTTV's API or from a saved pack.
   factory Emote.fromJson(Map<String, dynamic> json) {
     // BTTV's API doesn't name it, and neither do packs saved up to 2.2.0

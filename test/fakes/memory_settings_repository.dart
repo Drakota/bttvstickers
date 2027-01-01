@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Keeps the settings in memory, so tests never touch the disk.
 class MemorySettingsRepository implements SettingsRepository {
   ThemeMode? theme;
+  bool pauseAnimations = false;
   bool failSaves = false;
 
   @override
@@ -15,5 +16,14 @@ class MemorySettingsRepository implements SettingsRepository {
   Future<void> saveTheme(ThemeMode theme) async {
     if (failSaves) throw const FileSystemException("disk full");
     this.theme = theme;
+  }
+
+  @override
+  Future<bool> loadPauseAnimations() async => pauseAnimations;
+
+  @override
+  Future<void> savePauseAnimations(bool pause) async {
+    if (failSaves) throw const FileSystemException("disk full");
+    pauseAnimations = pause;
   }
 }

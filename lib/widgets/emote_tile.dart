@@ -1,14 +1,16 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/widgets/animated_badge.dart';
+import 'package:bttvstickers/widgets/emote_image.dart';
 import 'package:bttvstickers/widgets/provider_mark.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:transparent_image/transparent_image.dart';
 
 class EmoteTile extends StatefulWidget {
   final Emote emote;
   final bool selected;
   final bool added;
   final bool showProvider;
+  final bool paused;
   final void Function() onTap;
   final void Function()? onLongPress;
 
@@ -18,6 +20,7 @@ class EmoteTile extends StatefulWidget {
     this.selected = false,
     this.added = false,
     this.showProvider = false,
+    this.paused = false,
     required this.onTap,
     this.onLongPress,
   });
@@ -80,12 +83,9 @@ class _EmoteTileState extends State<EmoteTile> {
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              FadeInImage.memoryNetwork(
-                                fadeInDuration: kEmoteTileFadeInTime,
-                                image: widget.emote.imageUrl,
-                                placeholder: kTransparentImage,
-                                height: kEmoteTileImageHeight,
-                                width: kEmoteTileImageWidth,
+                              EmoteImage(
+                                imageUrl: widget.emote.imageUrl,
+                                paused: widget.paused,
                               ),
                               if (widget.showProvider)
                                 Positioned(
@@ -118,6 +118,12 @@ class _EmoteTileState extends State<EmoteTile> {
                     ),
                   ),
                 ),
+                if (widget.paused && widget.emote.isAnimated)
+                  const Positioned(
+                    top: kEmoteTileBadgeInset,
+                    left: kEmoteTileBadgeInset,
+                    child: AnimatedBadge(),
+                  ),
                 if (selected)
                   Positioned(
                     top: kEmoteTileCheckInset,

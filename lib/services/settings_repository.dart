@@ -9,9 +9,15 @@ abstract interface class SettingsRepository {
   Future<ThemeMode?> loadTheme();
 
   Future<void> saveTheme(ThemeMode theme);
+
+  /// False when nothing was saved.
+  Future<bool> loadPauseAnimations();
+
+  Future<void> savePauseAnimations(bool pause);
 }
 
-/// Keeps the settings in settings.json, in the shape earlier versions saved.
+/// Keeps the settings in settings.json, which the keyboard also reads, in the
+/// shape earlier versions saved.
 class FileSettingsRepository implements SettingsRepository {
   FileSettingsRepository({JsonFile? file})
     : _file = file ?? JsonFile(kSettingsFileName);
@@ -27,5 +33,13 @@ class FileSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveTheme(ThemeMode theme) =>
-      _file.write({'theme': theme.toString()});
+      _file.update({'theme': theme.toString()});
+
+  @override
+  Future<bool> loadPauseAnimations() async =>
+      (await _file.read())['pauseAnimations'] == true;
+
+  @override
+  Future<void> savePauseAnimations(bool pause) =>
+      _file.update({'pauseAnimations': pause});
 }

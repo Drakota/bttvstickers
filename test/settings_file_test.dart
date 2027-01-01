@@ -47,6 +47,32 @@ void main() {
     expect(await settingsFile.readAsString(), _savedSettings);
   });
 
+  test('Pausing animations is saved next to the theme', () async {
+    final settings = await _loadSettings();
+    expect(settings.pauseAnimations, isFalse);
+    await settings.setPauseAnimations(true);
+    expect(
+      await settingsFile.readAsString(),
+      '{"theme":"ThemeMode.dark","pauseAnimations":true}',
+    );
+
+    await settings.setTheme(ThemeMode.light);
+    final reloaded = await _loadSettings();
+    expect(reloaded.theme, ThemeMode.light);
+    expect(reloaded.pauseAnimations, isTrue);
+  });
+
+  test('Settings saved at the same time are all kept', () async {
+    final settings = await _loadSettings();
+    await Future.wait([
+      settings.setTheme(ThemeMode.light),
+      settings.setPauseAnimations(true),
+    ]);
+    final reloaded = await _loadSettings();
+    expect(reloaded.theme, ThemeMode.light);
+    expect(reloaded.pauseAnimations, isTrue);
+  });
+
   for (final damaged in ['', '{"theme":', '{}', '{"theme":"neon"}']) {
     test('Damaged settings fall back to the system theme: $damaged', () async {
       await settingsFile.writeAsString(damaged);

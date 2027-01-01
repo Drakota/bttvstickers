@@ -18,6 +18,9 @@
     <dimen name="emote_cell_width">72dp</dimen>
     <dimen name="emote_tile_radius">16dp</dimen>
     <dimen name="emote_image_padding">8dp</dimen>
+    <dimen name="emote_badge_size">18dp</dimen>
+    <!-- Moves the badge out of the image and into the tile's padding -->
+    <dimen name="emote_badge_offset">-4dp</dimen>
     <dimen name="emote_spinner_size">24dp</dimen>
     <dimen name="empty_pack_image_size">112dp</dimen>
     <dimen name="empty_pack_text_width">280dp</dimen>

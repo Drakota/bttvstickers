@@ -1,6 +1,7 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/screens/setup_screen.dart';
 import 'package:bttvstickers/widgets/clear_pack_tile.dart';
+import 'package:bttvstickers/widgets/pause_animations_row.dart';
 import 'package:bttvstickers/widgets/settings_header.dart';
 import 'package:bttvstickers/widgets/settings_tile.dart';
 import 'package:bttvstickers/widgets/theme_selector.dart';
@@ -128,6 +129,9 @@ class _SettingsCard extends StatelessWidget {
                 children: [
                   const SettingsSubheader("Theme"),
                   const ThemeSelector(),
+                  const SizedBox(height: kSettingsSectionSpacing),
+                  const SettingsSubheader("Emotes"),
+                  const SettingsGroup(children: [PauseAnimationsRow()]),
                   const SizedBox(height: kSettingsSectionSpacing),
                   const SettingsSubheader("Help"),
                   SettingsGroup(
