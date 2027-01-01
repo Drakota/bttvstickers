@@ -1,17 +1,25 @@
 import 'package:bttvstickers/constants.dart';
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/models/saved_pack.dart';
 import 'package:bttvstickers/utils/json_file.dart';
-import 'package:flutter/foundation.dart';
+import 'package:bttvstickers/utils/read_json_list.dart';
 
-/// Where the emotes of the saved pack are kept.
+/// Where the saved packs are kept.
 abstract interface class PackRepository {
-  Future<List<Emote>> load();
+  /// Null when nothing was ever saved. Otherwise there's at least one pack,
+  /// which can be empty.
+  Future<List<SavedPack>?> load();
 
-  Future<void> save(Iterable<Emote> emotes);
+  Future<void> save(List<SavedPack> packs);
 }
 
-/// Keeps the pack in pack.json, which the keyboard also reads, so its shape
-/// must stay the same for packs people already saved.
+/// Keeps the packs in pack.json, which the keyboard also reads (see
+/// PackReader.kt), so its shape must stay the same for packs people already
+/// saved:
+///
+///     {"packs": [{"id", "name", "emotes": [{"provider", "id", ...}]}]}
+///
+/// Up to 2.2.0 it held a single pack, as {"emotes": [...]}.
 class FilePackRepository implements PackRepository {
   FilePackRepository({JsonFile? file})
     : _file = file ?? JsonFile(kPackFileName);
@@ -19,22 +27,16 @@ class FilePackRepository implements PackRepository {
   final JsonFile _file;
 
   @override
-  Future<List<Emote>> load() async {
-    final emotes = (await _file.read())['emotes'];
-    if (emotes is! List<dynamic>) return [];
-    final saved = <Emote>[];
-    for (final json in emotes) {
-      // Skips a damaged entry rather than losing the whole pack
-      try {
-        saved.add(Emote.fromJson(json as Map<String, dynamic>));
-      } on TypeError {
-        debugPrint('Ignoring a saved emote that can\'t be read: $json');
-      }
-    }
-    return saved;
+  Future<List<SavedPack>?> load() async {
+    final json = await _file.read();
+    if (json == null) return null;
+    final packs = readJsonList(json['packs'], SavedPack.fromJson);
+    if (packs.isNotEmpty) return packs;
+    return [SavedPack.first(readJsonList(json['emotes'], Emote.fromJson))];
   }
 
   @override
-  Future<void> save(Iterable<Emote> emotes) =>
-      _file.write({'emotes': emotes.map((e) => e.toJson()).toList()});
+  Future<void> save(List<SavedPack> packs) => _file.write({
+    'packs': [for (final pack in packs) pack.toJson()],
+  });
 }

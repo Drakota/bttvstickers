@@ -32,6 +32,9 @@ const kItemLimit = 50;
 // Data persistance constants
 const kSettingsFileName = "settings";
 const kPackFileName = "pack";
+// The keyboard uses the same id for packs saved up to 2.2.0
+const kFirstPackId = "first";
+const kFirstPackName = "Your pack";
 
 // Settings constants
 const kStoreListingUrl =

@@ -20,7 +20,7 @@ class FileSettingsRepository implements SettingsRepository {
 
   @override
   Future<ThemeMode?> loadTheme() async {
-    final theme = (await _file.read())['theme'];
+    final theme = (await _file.read())?['theme'];
     if (theme is! String) return null;
     return enumFromString(ThemeMode.values, theme);
   }

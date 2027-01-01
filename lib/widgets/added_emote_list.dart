@@ -19,7 +19,7 @@ class AddedEmoteList extends StatefulWidget {
 
 class _AddedEmoteListState extends State<AddedEmoteList> {
   late final Pack _pack;
-  Map<String, Emote> _addedEmotes = {};
+  Map<EmoteKey, Emote> _addedEmotes = {};
 
   @override
   void initState() {
@@ -43,12 +43,12 @@ class _AddedEmoteListState extends State<AddedEmoteList> {
     setState(() => _addedEmotes = emotes);
   }
 
-  Map<String, Emote> _listedEmotes() => {
+  Map<EmoteKey, Emote> _listedEmotes() => {
     // Unselected emotes stay listed while editing, so they can be picked again
     if (_pack.isEditing) ..._addedEmotes,
     // Tapping a saved emote moves the rest of the pack to the selection
     // until it's saved again, so show both
-    for (final emote in [..._pack.added, ..._pack.selected]) emote.id: emote,
+    for (final emote in [..._pack.added, ..._pack.selected]) emote.key: emote,
   };
 
   @override

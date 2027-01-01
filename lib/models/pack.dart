@@ -1,4 +1,5 @@
 import 'package:bttvstickers/models/emote.dart';
+import 'package:bttvstickers/models/saved_pack.dart';
 import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,13 +7,13 @@ class Pack extends ChangeNotifier {
   Pack(this._repository);
 
   final PackRepository _repository;
-  // Keyed by id for quick lookups. Maps keep insertion order, which is the
+  // Always has at least one, and the first is the one being edited
+  List<SavedPack> _packs = const [SavedPack.first()];
+  // Keyed for quick lookups. Maps keep insertion order, which is the
   // order the pack is shown and saved in
-  Map<String, Emote> _added = {};
-  final Map<String, Emote> _selected = {};
+  Map<EmoteKey, Emote> _added = {};
+  final Map<EmoteKey, Emote> _selected = {};
   bool _isEditing = false;
-  // The saved pack keeps its emotes until the edited one is saved over it
-  bool _hasSavedEmotes = false;
   // Changes made during a save wait for it, so they apply to how it ended
   Future<void> _lastSave = Future.value();
   int _pendingSaves = 0;
@@ -22,7 +23,10 @@ class Pack extends ChangeNotifier {
   // From the first toggled emote until the pack is saved or cleared
   bool get isEditing => _isEditing;
   bool get canClear =>
-      _hasSavedEmotes || _added.isNotEmpty || _selected.isNotEmpty;
+      // The saved pack keeps its emotes until the edited one is saved over it
+      _packs.first.emotes.isNotEmpty ||
+      _added.isNotEmpty ||
+      _selected.isNotEmpty;
 
   void toggleSelection(Emote emote) {
     if (_pendingSaves > 0) {
@@ -35,22 +39,21 @@ class Pack extends ChangeNotifier {
   void _toggle(Emote emote) {
     _isEditing = true;
     if (isEmoteAdded(emote)) {
-      _added.remove(emote.id);
+      _added.remove(emote.key);
       _selected.addAll(_added);
       _added.clear();
     } else if (!isEmoteSelected(emote)) {
-      _selected[emote.id] = emote;
+      _selected[emote.key] = emote;
     } else {
-      _selected.remove(emote.id);
+      _selected.remove(emote.key);
     }
     notifyListeners();
   }
 
-  /// Reads the saved pack, once, before the pack is shown.
+  /// Reads the saved packs, once, before the pack is shown.
   Future<void> load() async {
-    final saved = await _repository.load();
-    _added = {for (final emote in saved) emote.id: emote};
-    _hasSavedEmotes = _added.isNotEmpty;
+    _packs = await _repository.load() ?? _packs;
+    _added = {for (final emote in _packs.first.emotes) emote.key: emote};
     notifyListeners();
   }
 
@@ -72,16 +75,17 @@ class Pack extends ChangeNotifier {
     return result;
   }
 
-  Future<void> _save(Map<String, Emote> emotes) async {
-    await _repository.save(emotes.values);
+  Future<void> _save(Map<EmoteKey, Emote> emotes) async {
+    final packs = [_packs.first.withEmotes(emotes.values), ..._packs.skip(1)];
+    await _repository.save(packs);
+    _packs = packs;
     _added = emotes;
     _selected.clear();
     _isEditing = false;
-    _hasSavedEmotes = emotes.isNotEmpty;
     notifyListeners();
   }
 
-  bool isEmoteAdded(Emote emote) => _added.containsKey(emote.id);
+  bool isEmoteAdded(Emote emote) => _added.containsKey(emote.key);
 
-  bool isEmoteSelected(Emote emote) => _selected.containsKey(emote.id);
+  bool isEmoteSelected(Emote emote) => _selected.containsKey(emote.key);
 }

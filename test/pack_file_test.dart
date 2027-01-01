@@ -8,9 +8,9 @@ import 'package:bttvstickers/services/pack_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Written by the Play Store version, exactly as jsonEncode saved it, so packs
-// people already have keep loading
-const _savedPack =
+// Written by 2.2.0, exactly as jsonEncode saved it, so packs people already have
+// keep loading
+const _oldPack =
     '{"emotes":['
     '{"id":"5ada077451d4120ea3918426","code":"monkaS","imageType":"png",'
     '"imageUrl":"https://cdn.betterttv.net/emote/5ada077451d4120ea3918426/3x.png"},'
@@ -20,8 +20,34 @@ const _savedPack =
     '"imageUrl":"https://cdn.betterttv.net/emote/55028cd2135896936880fdd7/3x.png"}'
     ']}';
 
-// What the Play Store version saves after the pack is cleared
-const _clearedPack = '{"emotes":[]}';
+const _savedEmotes =
+    '[{"provider":"bttv","id":"5ada077451d4120ea3918426","code":"monkaS","imageType":"png",'
+    '"imageUrl":"https://cdn.betterttv.net/emote/5ada077451d4120ea3918426/3x.png"},'
+    '{"provider":"bttv","id":"566ca04265dbbdab32ec054a","code":"catJAM","imageType":"gif",'
+    '"imageUrl":"https://cdn.betterttv.net/emote/566ca04265dbbdab32ec054a/3x.gif"},'
+    '{"provider":"bttv","id":"55028cd2135896936880fdd7","code":"OMEGALUL","imageType":"png",'
+    '"imageUrl":"https://cdn.betterttv.net/emote/55028cd2135896936880fdd7/3x.png"}]';
+
+// A 7TV and an FFZ emote, and a second pack
+const _otherPack =
+    '{"id":"other","name":"Other","emotes":['
+    '{"provider":"7tv","id":"01F6MQ33FG000FFJ97ZB8MWV52","code":"PepePls","imageType":"webp",'
+    '"imageUrl":"https://cdn.7tv.app/emote/01F6MQ33FG000FFJ97ZB8MWV52/3x.webp"},'
+    '{"provider":"ffz","id":"128054","code":"OMEGALUL","imageType":"png",'
+    '"imageUrl":"https://cdn.frankerfacez.com/emote/128054/4"}]}';
+
+const _firstPack = '{"id":"first","name":"Your pack","emotes":$_savedEmotes}';
+const _savedPack = '{"packs":[$_firstPack]}';
+const _savedPacks = '{"packs":[$_firstPack,$_otherPack]}';
+const _clearedPack =
+    '{"packs":[{"id":"first","name":"Your pack","emotes":[]}]}';
+
+// The first pack, as it's written to pack.json with these emotes
+String _packWith(List<dynamic> emotes) => jsonEncode({
+  'packs': [
+    {'id': 'first', 'name': 'Your pack', 'emotes': emotes},
+  ],
+});
 
 Future<Pack> _loadPack() async {
   final pack = Pack(FilePackRepository());
@@ -66,6 +92,45 @@ void main() {
     expect(await packFile.readAsString(), _savedPack);
   });
 
+  test('A pack saved by 2.2.0 becomes the first pack', () async {
+    await packFile.writeAsString(_oldPack);
+    final pack = await _loadPack();
+    expect(pack.added.map((e) => e.code), ["monkaS", "catJAM", "OMEGALUL"]);
+    // Left as it was until the next save
+    expect(await packFile.readAsString(), _oldPack);
+
+    await pack.seal();
+    expect(await packFile.readAsString(), _savedPack);
+  });
+
+  test('A pack cleared in 2.2.0 loads empty', () async {
+    await packFile.writeAsString('{"emotes":[]}');
+    final pack = await _loadPack();
+    expect(pack.added, isEmpty);
+    expect(pack.canClear, isFalse);
+  });
+
+  test('The other packs and their emotes stay the same', () async {
+    await packFile.writeAsString(_savedPacks);
+    final pack = await _loadPack();
+    expect(pack.added, hasLength(3));
+    await pack.seal();
+    expect(await packFile.readAsString(), _savedPacks);
+    await pack.clear();
+    expect(
+      await packFile.readAsString(),
+      _savedPacks.replaceFirst(_savedEmotes, '[]'),
+    );
+  });
+
+  test('Only a missing file counts as never saved', () async {
+    expect(await FilePackRepository().load(), isNotNull);
+    await packFile.writeAsString('');
+    expect(await FilePackRepository().load(), hasLength(1));
+    await packFile.delete();
+    expect(await FilePackRepository().load(), isNull);
+  });
+
   test('An edited pack is saved in the same format', () async {
     final pack = await _loadPack();
     final monkaS = pack.added.first;
@@ -74,10 +139,9 @@ void main() {
     pack.toggleSelection(monkaS);
     await pack.seal();
 
-    final saved = jsonDecode(_savedPack) as Map<String, dynamic>;
-    final emotes = (saved['emotes'] as List<dynamic>).toList();
+    final emotes = jsonDecode(_savedEmotes) as List<dynamic>;
     emotes.add(emotes.removeAt(0));
-    expect(await packFile.readAsString(), jsonEncode({'emotes': emotes}));
+    expect(await packFile.readAsString(), _packWith(emotes));
 
     // And it loads back the same
     final reloaded = await _loadPack();
@@ -92,14 +156,14 @@ void main() {
     expect(pack.isEmoteAdded(pogChamp), isFalse);
     await pack.seal();
 
-    final saved = jsonDecode(_savedPack) as Map<String, dynamic>;
-    final expected = jsonEncode({
-      'emotes': [...saved['emotes'] as List<dynamic>, pogChamp.toJson()],
-    });
-    expect(await packFile.readAsString(), expected);
+    final emotes = jsonDecode(_savedEmotes) as List<dynamic>;
+    expect(
+      await packFile.readAsString(),
+      _packWith([...emotes, pogChamp.toJson()]),
+    );
   });
 
-  test('A cleared pack is saved as before', () async {
+  test('A cleared pack stays, without its emotes', () async {
     final pack = await _loadPack();
     await pack.clear();
     expect(await packFile.readAsString(), _clearedPack);
@@ -114,7 +178,15 @@ void main() {
   });
 
   // Earlier versions could leave a cut off file when closed mid save
-  for (final damaged in ['', '{"emotes":[{"id":"5ada0', '[]', '{"emotes":3}']) {
+  for (final damaged in [
+    '',
+    '{"emotes":[{"id":"5ada0',
+    '[]',
+    '{"emotes":3}',
+    '{"packs":3}',
+    '{"packs":[]}',
+    '{"packs":[3,{"name":"No id"}]}',
+  ]) {
     test(
       'A damaged pack loads empty and can be saved over: $damaged',
       () async {
@@ -126,20 +198,18 @@ void main() {
         await pack.seal();
         expect(
           await packFile.readAsString(),
-          jsonEncode({
-            'emotes': [_pogChamp().toJson()],
-          }),
+          _packWith([_pogChamp().toJson()]),
         );
       },
     );
   }
 
   test('A damaged emote is skipped, the rest still load', () async {
-    final saved = jsonDecode(_savedPack) as Map<String, dynamic>;
-    final emotes = (saved['emotes'] as List<dynamic>).toList();
+    final emotes = jsonDecode(_savedEmotes) as List<dynamic>;
     emotes.insert(1, {"id": "missing-code", "imageType": "png"});
     emotes.insert(2, "not an emote");
-    await packFile.writeAsString(jsonEncode({'emotes': emotes}));
+    emotes.insert(3, {...emotes.first as Map, "provider": "unknown"});
+    await packFile.writeAsString(_packWith(emotes));
 
     final pack = await _loadPack();
     expect(pack.added.map((e) => e.code), ["monkaS", "catJAM", "OMEGALUL"]);
