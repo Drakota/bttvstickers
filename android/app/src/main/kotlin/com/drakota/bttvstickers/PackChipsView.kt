@@ -7,7 +7,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** One chip per pack, to switch between them. Empty when there's only one. */
+/** One chip per pack, to switch between them. A single pack has one too, to get back from the recent emotes. */
 class PackChipsView(context: Context, attrs: AttributeSet?) : HorizontalScrollView(context, attrs) {
     private val row = LinearLayout(context)
 
@@ -19,7 +19,6 @@ class PackChipsView(context: Context, attrs: AttributeSet?) : HorizontalScrollVi
 
     fun show(packs: List<Pack>, selected: Pack) {
         row.removeAllViews()
-        if (packs.size < 2) return
         for (pack in packs) {
             val chip = LayoutInflater.from(context).inflate(R.layout.pack_chip, row, false) as TextView
             chip.text = pack.name
