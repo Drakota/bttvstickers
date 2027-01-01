@@ -16,7 +16,7 @@ class ThemeSettingTest {
 
     private fun read(contents: String): ThemeSetting {
         settingsFile().writeText(contents)
-        return ThemeSetting.read(settingsFile())
+        return ThemeSetting.from(readSettings(settingsFile()))
     }
 
     @Test
@@ -29,7 +29,7 @@ class ThemeSettingTest {
 
     @Test
     fun followsTheSystemWithoutASavedTheme() {
-        assertEquals(ThemeSetting.SYSTEM, ThemeSetting.read(settingsFile()))
+        assertEquals(ThemeSetting.SYSTEM, ThemeSetting.from(readSettings(settingsFile())))
         // The app creates the file as {} before anything is saved.
         assertEquals(ThemeSetting.SYSTEM, read("{}"))
         assertEquals(ThemeSetting.SYSTEM, read(""))

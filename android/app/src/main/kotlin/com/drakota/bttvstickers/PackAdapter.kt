@@ -9,7 +9,12 @@ import android.widget.ImageView
 import com.bumptech.glide.Glide
 
 
-class PackAdapter(var context: Context, var emotes: List<Emote>, var commitContent: (emote: Emote) -> Unit) : BaseAdapter() {
+class PackAdapter(
+    var context: Context,
+    var emotes: List<Emote>,
+    private val pauseAnimations: Boolean,
+    var commitContent: (emote: Emote) -> Unit,
+) : BaseAdapter() {
     private val SENDING_ALPHA = 0.3f
 
     private val inflator: LayoutInflater = LayoutInflater.from(context)
@@ -50,7 +55,12 @@ class PackAdapter(var context: Context, var emotes: List<Emote>, var commitConte
         })
 
         val imageView = view.findViewById<ImageView>(R.id.EmoteImage)
-        Glide.with(context).load(emote.imageUrl).into(imageView)
+        val badge = view.findViewById<View>(R.id.EmoteAnimatedBadge)
+        badge.visibility = View.GONE
+        Glide.with(context)
+            .load(emote.imageUrl)
+            .listener(if (pauseAnimations) StillEmote(imageView, badge) else null)
+            .into(imageView)
         val isSending = emote.imageUrl in sendingUrls
         imageView.alpha = if (isSending) SENDING_ALPHA else 1f
         view.findViewById<View>(R.id.EmoteSending).visibility = if (isSending) View.VISIBLE else View.GONE

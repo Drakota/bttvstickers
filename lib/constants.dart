@@ -53,6 +53,7 @@ const kOverlayRouteTime = Duration(milliseconds: 400);
 const kSettingsSpacing = 16.0;
 const kSettingsSectionSpacing = kSettingsSpacing * 2;
 const kSettingsTextSize = 16.0;
+const kSettingsSubtitleTextSize = 13.0;
 const kSettingsControlHeight = 52.0;
 const kSettingsControlIconSize = 20.0;
 const kSettingsControlOpacity = 0.5;
@@ -176,8 +177,13 @@ const kEmoteTileStateTime = Duration(milliseconds: 150);
 const kEmoteTileCheckSize = 18.0;
 const kEmoteTileCheckIconSize = 13.0;
 const kEmoteTileCheckInset = 6.0;
+const kEmoteTileBadgeInset = 6.0;
 const kEmoteTileDotSize = 8.0;
 const kEmoteTileDotInset = 8.0;
+
+// AnimatedBadge constants
+const kAnimatedBadgeSize = 18.0;
+const kAnimatedBadgeIconSize = 14.0;
 
 // Strings
 const kTutorialWarning =

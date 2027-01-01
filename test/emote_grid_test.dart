@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bttvstickers/models/emote.dart';
 import 'package:bttvstickers/models/pack.dart';
+import 'package:bttvstickers/models/settings.dart';
 import 'package:bttvstickers/themes/dark_theme.dart';
 import 'package:bttvstickers/widgets/emote_grid.dart';
 import 'package:bttvstickers/widgets/emote_tile.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'fakes/memory_pack_repository.dart';
+import 'fakes/memory_settings_repository.dart';
 
 // Emote images never finish loading, so tests don't depend on the network
 class _PendingHttpClient extends Fake implements HttpClient {
@@ -71,8 +73,13 @@ void main() {
         if (selected) _emotes.take(columns + 1).forEach(pack.toggleSelection);
 
         await tester.pumpWidget(
-          ChangeNotifierProvider.value(
-            value: pack,
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider.value(value: pack),
+              ChangeNotifierProvider(
+                create: (context) => Settings(MemorySettingsRepository()),
+              ),
+            ],
             child: MaterialApp(
               theme: buildDarkTheme(),
               home: Scaffold(

@@ -154,6 +154,28 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
+  testWidgets('Pausing animated emotes that fails to save can be retried', (
+    tester,
+  ) async {
+    bool isOn() => tester.widget<Switch>(find.byType(Switch)).value;
+    final repository = MemorySettingsRepository()..failSaves = true;
+    await _pumpSettings(tester, settingsRepository: repository);
+    await tester.tap(find.text('Pause animated emotes'));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't save the setting"), findsOneWidget);
+    expect(isOn(), isFalse);
+
+    repository.failSaves = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(isOn(), isTrue);
+    expect(repository.pauseAnimations, isTrue);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(repository.pauseAnimations, isFalse);
+  });
+
   testWidgets('A theme that fails to save can be retried', (tester) async {
     final repository = MemorySettingsRepository()..failSaves = true;
     await _pumpSettings(tester, settingsRepository: repository);
